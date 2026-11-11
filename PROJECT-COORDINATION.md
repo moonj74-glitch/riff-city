@@ -17,3 +17,14 @@ Setup work authorizes repository and chat links. Game changes, deployment, publi
 - The repository root still holds the v1.4.1 single-file snapshot (`index.html`); the v1.7.0 game is `dist/standalone/` (built from `src/` with `node tools/build.mjs`).
 - Deployed: only 1.0.0 as a private claude.ai Artifact. 1.1.0 to 1.7.0 are unpublished.
 - Holds unchanged: city/microphone/Penny's ending, no deployment or public release, no Juno or Penny storyline changes.
+
+## Linked development chats — verified setup 2026-11-11
+
+- GPT Work: https://chatgpt.com/c/6ad3f55c-8b88-83e8-8de4-95782dc261d9
+- Claude Code: https://claude.ai/code/session_013sWazXqJMm22ASDDEjj8YE
+- Vibe Code: https://chat.mistral.ai/code/01a1b2d2-6274-7558-92ea-ff2017b9c6c0/01a1cad6-4921-7641-b6f7-0a56d3d1bbb3
+- Authoritative candidate source: `setup/riff-city-v1.7-source` at `89d8d29c6a13a1280c892d1ba58422a64ba77c84`.
+- Playable entry: `dist/standalone/index.html`.
+- Next: Jason plays Block Party and the Crate Lane opening, noting one fun and one confusing moment. Keep city expansion, microphone and Penny ending holds.
+
+All three chats have the installed VG WORKFLOWv2. Source/hash checks during setup are not gameplay, security, device or human-playtest passes. Preserve originals and saves. No implementation, merge, deployment, public sharing or spending starts from this receipt. Routine individual-game reports stay with the owner and Master Games, not HUB.
