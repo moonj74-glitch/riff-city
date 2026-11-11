@@ -1,0 +1,361 @@
+{
+  "project": "riff-city",
+  "provenance": {
+    "version": "1.7.0",
+    "build": "1.7.0+80554a89",
+    "format": "complete source tree (src, tests, tools, docs, built dist) from the verified source package",
+    "source_package": "riff-city-v1.7.0-source.zip",
+    "source_package_sha256": "a37ef487c4f601d51724d4aaae135cafded5634b7d1a008aeb838847abbf0b4c",
+    "web_package": "riff-city-v1.7.0-web.zip",
+    "web_package_sha256": "d2a0c185b053a242d993997f0c1206be2e076b3055ed58f23f5fd2792bd0663d",
+    "package_prefix_removed": "riff-city/",
+    "tests_credited": "2026-11-10 on build 1.7.0+80554a89: unit 74/74, browser 71/71 (Linux, Node 22, headless Chromium). Not retested for this checkpoint.",
+    "rooted_on": "main e72f7ed276e0341b0904c482cba0e496a2ac5bef (v1.4.1 snapshot, kept unchanged at the repository root)"
+  },
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "bd8aac4f8938e443989a968c4ab6f2d76b56dae3e60f1dbfb690ff3e0086ac70"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ad55876e3c276cfd1b89882ea1394f96dc64a04d73d06e32ed43e9d629b70eeb"
+    },
+    {
+      "path": "dist/BUILD.txt",
+      "sha256": "5ce8f39d6f7029319764f20364aa6f00a3cd75531d3f6f9710cf4817a3b67512"
+    },
+    {
+      "path": "dist/riff-city.html",
+      "sha256": "a0eb344bfff249c713b250ff36fb3689544ea3a88048d2fa02ba3c88abc6b945"
+    },
+    {
+      "path": "dist/standalone/apple-touch-icon.png",
+      "sha256": "dbbdfbbe89d95a8ad5289fd8b5a283b8982a5c220bfd7287cd05a35c987ab48f"
+    },
+    {
+      "path": "dist/standalone/icon-192.png",
+      "sha256": "9beaa1bfdbb46f2a94418b5d2b82ef9788063a19ffc486c4b939a30291ad28c4"
+    },
+    {
+      "path": "dist/standalone/icon-512.png",
+      "sha256": "0b888f361c864f366fc49d9e65f6947fcdde1cef677a6438f16f4cc28701a3f9"
+    },
+    {
+      "path": "dist/standalone/icon-maskable-512.png",
+      "sha256": "2f471b7d81650f6614f49a2b2f513ce06f5fe8829cc5d60960edcf9dc826b0e3"
+    },
+    {
+      "path": "dist/standalone/icon.svg",
+      "sha256": "cb0c9e4589c7025540df5510141f7b326afe18bb49025c53653af04ed2950024"
+    },
+    {
+      "path": "dist/standalone/index.html",
+      "sha256": "12d30c30e238e8e0f25d2142f63c02ed230f4180d317d540ede1568a831d3d1c"
+    },
+    {
+      "path": "dist/standalone/manifest.webmanifest",
+      "sha256": "faeac4b323661e9fab7e69f67c248f9222a9a3f3536a79b0f48d94b005f98cea"
+    },
+    {
+      "path": "dist/standalone/sw.js",
+      "sha256": "c5b1ba5e95c01978082c78b487a863cc74308da1b6c76abef9b34d46aba6aba5"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "sha256": "d8c6a5d5446483c8bd56127eaa37226a5653a5e9b2bc1e20cc67e8dbebdd305e"
+    },
+    {
+      "path": "docs/SOURCES.md",
+      "sha256": "39e3fd48bd758f7256738fd28d212e2bb12bd29c601210633670cb3fad009073"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "sha256": "e5f98022e87a74dd5ac18398a07d28fc38adbda7a5874c42bcfd43b998608edc"
+    },
+    {
+      "path": "docs/screenshots/01-title.png",
+      "sha256": "d6817c674c5c7f277026cba44f9df5407c51b84b49c998cdb37f8f8e194e2b9f"
+    },
+    {
+      "path": "docs/screenshots/02-map.png",
+      "sha256": "e5964717b978a891433634fc1801061743f5b6332ebbf0ab1932e1df6ece04b1"
+    },
+    {
+      "path": "docs/screenshots/03-backbeat.png",
+      "sha256": "ec7d672c5f7cd94286ca24c771d6a61ad24b43383bf4a7f457097a6b9ca3c228"
+    },
+    {
+      "path": "docs/screenshots/04-call-and-response.png",
+      "sha256": "e8a6d39c7f77a9496d5d0076ed28ad572c19c4f048da9f76a05b388c239dcf55"
+    },
+    {
+      "path": "docs/screenshots/05-festival.png",
+      "sha256": "43bcc4706b6c2718599d56409ddf3f585ee6f1aff138029ea23a68cb86cfeed5"
+    },
+    {
+      "path": "docs/screenshots/06-phone-grid.png",
+      "sha256": "24f711484c05c5f852d124f29a15263d296e5b801514cb584aaf97289735a506"
+    },
+    {
+      "path": "docs/screenshots/07-dark-mode.png",
+      "sha256": "8e1875265c28d2d80647a908dd031baecd09928831fa76f178a6feae040f9b23"
+    },
+    {
+      "path": "package.json",
+      "sha256": "ccd9b08aeb5b086330512415486e578f23e467929f2d65f107745a6f8d311b4a"
+    },
+    {
+      "path": "src/js/00-core.js",
+      "sha256": "037df538c528debf5afcc0fbbdf5527181602b7064743245e45fbfbe2db9319d"
+    },
+    {
+      "path": "src/js/01-theory.js",
+      "sha256": "fa5dd64f707ee96e60f11bd754d767e6d9040261586a1911a12453d759d99c78"
+    },
+    {
+      "path": "src/js/02-model.js",
+      "sha256": "0440f101ef6323e7fe9582b2e0ac72eb531ca1ea396834a72d3f3a7f291a774e"
+    },
+    {
+      "path": "src/js/03-requirements.js",
+      "sha256": "780db2f2409d537a2edd3d692e727a5135b050dd4ac5199f206b429508148e97"
+    },
+    {
+      "path": "src/js/03a-case.js",
+      "sha256": "e1fe06950ff43e8a3d646ce6882a003ec390265750f312333f48e6419675b3e1"
+    },
+    {
+      "path": "src/js/03b-arcade.js",
+      "sha256": "2e50a3f4a20258ec9ff57a8d01bc2d32b28f8a227c69071826c46bca70fa0e89"
+    },
+    {
+      "path": "src/js/03c-case2.js",
+      "sha256": "5913d6a606526c5c624f19510a2a3c22732134e2c105968d411c73b64e26ec7a"
+    },
+    {
+      "path": "src/js/04-storage.js",
+      "sha256": "0cb27bc9d2c6316eb2b9540fdbc1d58fe5652dc08403e63a94e9d38ce8531c1b"
+    },
+    {
+      "path": "src/js/05-audio.js",
+      "sha256": "05eaf6671dbdf3afcf6aff36725ec76a03be490ba288fff395008173629c7196"
+    },
+    {
+      "path": "src/js/06-transport.js",
+      "sha256": "b4053edc7df2684a031e99f413835435490cf98e9ac395775eabbfdb8fd09b99"
+    },
+    {
+      "path": "src/js/07-sources.js",
+      "sha256": "49d7c13c2c23de7288f4d80d4ed580af891b44bb2823bd2d6b3c1fb9710212b5"
+    },
+    {
+      "path": "src/js/08-ui.js",
+      "sha256": "f14054067357c70e568dd06148e42a1687caff7b6909c77beed032021201b253"
+    },
+    {
+      "path": "src/js/09-editors.js",
+      "sha256": "79718e2534cc403a334c6f85bb122849d44edf27755ac591fca76e2f0fd0e61c"
+    },
+    {
+      "path": "src/js/10-react.js",
+      "sha256": "6d6f189f1f2f1ac0a9619606b16bf6ec67169e7c4c757ba27007f7f85d81c517"
+    },
+    {
+      "path": "src/js/11-runner.js",
+      "sha256": "209d2d0ed695f8bbe69589bab7013ca42d23b40f2c393a00161f4ff6b6b66c90"
+    },
+    {
+      "path": "src/js/12-refs.js",
+      "sha256": "7bc49d6bc7124e039de27f17a7fb4b1c72b29d72d3b89cb12760042d33c5cf74"
+    },
+    {
+      "path": "src/js/13-m1-block.js",
+      "sha256": "d826687e679b1c50f3a412efe11a79dd3d0aeeb53ccb0a08120b2e3e506eddec"
+    },
+    {
+      "path": "src/js/14-m2-rooftop.js",
+      "sha256": "9db763b242ff48dacbea3f6b50d8c54d52cfb7b4469c63cf69a97231b4a355a3"
+    },
+    {
+      "path": "src/js/15-m3-laundromat.js",
+      "sha256": "b987ef3143bfbfd6dbf2a47fc389cee2142f252d09a40b6c93eead116d80e832"
+    },
+    {
+      "path": "src/js/16-m4-junction.js",
+      "sha256": "227f743ce97551954164e64fa35bf6365d681e6afd64019ec062948b4facc203"
+    },
+    {
+      "path": "src/js/17-m5-studio.js",
+      "sha256": "82a3e21cc0c8295daefa191b31145a67f574fc6747ab1f62c5c33e82aff4e965"
+    },
+    {
+      "path": "src/js/18-m6-festival.js",
+      "sha256": "0105be2f1c5cf5c618090ab4708d3ebd3285d17157dc454f2735b5078320cb6c"
+    },
+    {
+      "path": "src/js/19-practice.js",
+      "sha256": "d8f7fb4943fe34c834d5274939449ccca78c5746d77de7f6e461648eb8b66d42"
+    },
+    {
+      "path": "src/js/20-app.js",
+      "sha256": "b62907723dff099395b0cb568bf0f9696b8e872ecdd9b0376945d7b0db09c7d0"
+    },
+    {
+      "path": "src/js/21-town-art.js",
+      "sha256": "a97320cc8f5d6bd1f10508252cd94b7d23ffbf34248ca09bce974874ff7f20ad"
+    },
+    {
+      "path": "src/js/22-town.js",
+      "sha256": "1af199b5699c786a884f7181e1252c084d7084934b81787ed1ec0c0328177a16"
+    },
+    {
+      "path": "src/js/23-map-art.js",
+      "sha256": "1085ca2f90bc8140845ed34ff6181afa07f6e8cd31f62e1da8c98844123ef1e9"
+    },
+    {
+      "path": "src/js/24-arcade.js",
+      "sha256": "9b5d3dfe6bb4529ea1029b6acff783f3b2230c2f25604aeac11454da512e181c"
+    },
+    {
+      "path": "src/js/25-story.js",
+      "sha256": "3afad60a86fed86165f1fa79cf1a826941bb75001325357b5adb90136beca7af"
+    },
+    {
+      "path": "src/js/26-install.js",
+      "sha256": "af22a6ba9c6e7e194080f411c419f1f52d4b119d177de8d546c60cb38fbf0adb"
+    },
+    {
+      "path": "src/page.html",
+      "sha256": "a45d76c5d1a7fd43cebb606bf766e4d4a26ebdd66aceaa7bee23916cd402b8aa"
+    },
+    {
+      "path": "src/static/apple-touch-icon.png",
+      "sha256": "dbbdfbbe89d95a8ad5289fd8b5a283b8982a5c220bfd7287cd05a35c987ab48f"
+    },
+    {
+      "path": "src/static/icon-192.png",
+      "sha256": "9beaa1bfdbb46f2a94418b5d2b82ef9788063a19ffc486c4b939a30291ad28c4"
+    },
+    {
+      "path": "src/static/icon-512.png",
+      "sha256": "0b888f361c864f366fc49d9e65f6947fcdde1cef677a6438f16f4cc28701a3f9"
+    },
+    {
+      "path": "src/static/icon-maskable-512.png",
+      "sha256": "2f471b7d81650f6614f49a2b2f513ce06f5fe8829cc5d60960edcf9dc826b0e3"
+    },
+    {
+      "path": "src/static/icon.svg",
+      "sha256": "cb0c9e4589c7025540df5510141f7b326afe18bb49025c53653af04ed2950024"
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "f775027838da6fb34b379cd36dc22d5b818aa3134e087cb23c0049744335b24f"
+    },
+    {
+      "path": "tests/e2e/arcade.test.mjs",
+      "sha256": "e1da128a750624a9c263809187cddf6646d2e681cade4fa2dadcba4b0ff52c66"
+    },
+    {
+      "path": "tests/e2e/audio.test.mjs",
+      "sha256": "c3a8d5d375b6db8c1ed964019da1900a4c4a27d19e7fb9ec4a8dbb3cb104e764"
+    },
+    {
+      "path": "tests/e2e/campaign.test.mjs",
+      "sha256": "987b1326d9ee6a7a870da5bb0ec2edcd6122031f97089e2a9bc9a3c14c02fff6"
+    },
+    {
+      "path": "tests/e2e/case2.test.mjs",
+      "sha256": "5003c4e634922d56d8e85005eb12f559a581c2ec4bd05845265ca45fd78bfa97"
+    },
+    {
+      "path": "tests/e2e/complete.test.mjs",
+      "sha256": "034fc3f2ca6fb147b5459081c5675f2f029322d0e8adcf14f6c55c3ea53e0be4"
+    },
+    {
+      "path": "tests/e2e/harness.mjs",
+      "sha256": "e73b496ca8fcb5fdcdb19873e4cfc50793af53cd45a26c7c589bf50cb3fa2b36"
+    },
+    {
+      "path": "tests/e2e/install.test.mjs",
+      "sha256": "2209675365d15d1b7b60a7591643684080d7b4ee0dd69b321eb3904a9de76bc9"
+    },
+    {
+      "path": "tests/e2e/polish17.test.mjs",
+      "sha256": "037926b8ea6291732d3dc5c56702ad9a29a4db0a90e71118b73bce8aeaf00b1c"
+    },
+    {
+      "path": "tests/e2e/robustness.test.mjs",
+      "sha256": "67654e87c339191a7a886b8076c4715d592ea8ae824a3580c44357255b1a4d54"
+    },
+    {
+      "path": "tests/e2e/saves.test.mjs",
+      "sha256": "44086d86b072bef39a4210aa41e2faefb65a894a1baaa3f12a654def1807dfbb"
+    },
+    {
+      "path": "tests/e2e/story.test.mjs",
+      "sha256": "f78f5939e8f8d1ecd13cd3e5db2f5972c5e174078b305a2337d458b8cd09c634"
+    },
+    {
+      "path": "tests/e2e/town.test.mjs",
+      "sha256": "b37c658fcc4d5300806892f1eaf8370b297b237d3c5fb295421db7e559b48eae"
+    },
+    {
+      "path": "tests/fixtures/riff-city-v1.0.0.html",
+      "sha256": "bdb9fe0ebf910c4e8822a7051518f0e73656d44f0f994808b1016bba0fca999a"
+    },
+    {
+      "path": "tests/fixtures/riff-city-v1.1.0.html",
+      "sha256": "2fb5fe33ab48076f6f40fe55e3e03804143b3054038050cbbb4a0fd0e0145b00"
+    },
+    {
+      "path": "tests/fixtures/riff-city-v1.4.0.html",
+      "sha256": "8c50ef41a6ca7af29c193849bd403d33b40ed9d59deb6219808e4dcf73285b58"
+    },
+    {
+      "path": "tests/fixtures/riff-city-v1.4.2.html",
+      "sha256": "df2bed531395636691a2e9ab64744cce463802264a33b37a1e94b3efe9ac69b4"
+    },
+    {
+      "path": "tests/unit/arcade.test.mjs",
+      "sha256": "21c62340551cdc5d3a7bf520093c2b3eda1c85faacf6e0af3188a6d18939f619"
+    },
+    {
+      "path": "tests/unit/case.test.mjs",
+      "sha256": "dc6d6f96d28e96f9fa370c38136809a310e36ba83c762876b4c361dad88a94a9"
+    },
+    {
+      "path": "tests/unit/case2.test.mjs",
+      "sha256": "2835d7e40e9b3f02b5cd4fcf66c58a8044c75dae95c3112f7c0e3af13776246d"
+    },
+    {
+      "path": "tests/unit/content.test.mjs",
+      "sha256": "a9bb1f5e93deccd8853bb5ade97d6036a7c1fc260776f8286d52fd652ebd8c99"
+    },
+    {
+      "path": "tests/unit/load.mjs",
+      "sha256": "97dc58ff3cb1c59ffe9acd028611a04b76275bc36c2de40190162e7c99e49f55"
+    },
+    {
+      "path": "tests/unit/requirements.test.mjs",
+      "sha256": "aebddd265a152e05faeae893ba28cb5c7eca0e92183d526cac9810682c2cf3be"
+    },
+    {
+      "path": "tests/unit/storage.test.mjs",
+      "sha256": "6c8f95542caf00b06c5216f61089e5fd3b9443ab700877513ef228b114984189"
+    },
+    {
+      "path": "tests/unit/theory.test.mjs",
+      "sha256": "7ef57202189f8bbec48ff6893ac04e492b360149a699468087e7d6e62fbd2d39"
+    },
+    {
+      "path": "tools/build.mjs",
+      "sha256": "b57207a8232d50561e2b17b87ff421b8d6ffbdb01db272d56d251e6415515d61"
+    },
+    {
+      "path": "tools/make-icons.mjs",
+      "sha256": "0b71217023689d01db33a70fd1d796a1aa5e2fef5f439d4466935283ad5175be"
+    }
+  ]
+}

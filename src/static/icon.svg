@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Riff City app icon: a record over a night skyline, comic ink outlines. Original artwork. -->
+  <rect width="512" height="512" fill="#1B1838"/>
+  <circle cx="256" cy="256" r="236" fill="#2A2650"/>
+  <g fill="#2E56E8" stroke="#0E0C24" stroke-width="8">
+    <rect x="70" y="300" width="70" height="140"/><rect x="132" y="250" width="60" height="190"/>
+    <rect x="320" y="270" width="64" height="170"/><rect x="376" y="310" width="70" height="130"/>
+  </g>
+  <g fill="#FFD27A"><rect x="88" y="322" width="14" height="14"/><rect x="112" y="350" width="14" height="14"/><rect x="150" y="276" width="14" height="14"/>
+    <rect x="340" y="296" width="14" height="14"/><rect x="396" y="336" width="14" height="14"/><rect x="420" y="364" width="14" height="14"/></g>
+  <circle cx="256" cy="226" r="150" fill="#121129" stroke="#0E0C24" stroke-width="10"/>
+  <g fill="none" stroke="#3A3764" stroke-width="5"><circle cx="256" cy="226" r="128"/><circle cx="256" cy="226" r="108"/><circle cx="256" cy="226" r="88"/></g>
+  <path d="M170 150 A118 118 0 0 1 300 118" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="226" r="62" fill="#E4577F" stroke="#0E0C24" stroke-width="8"/>
+  <path d="M232 196 L232 262 M232 196 L282 186 L282 250" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="222" cy="262" r="13" fill="#FFFFFF"/><circle cx="272" cy="250" r="13" fill="#FFFFFF"/>
+  <rect x="40" y="436" width="432" height="20" fill="#E9B44C"/>
+</svg>
