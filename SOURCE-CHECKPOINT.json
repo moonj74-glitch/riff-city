@@ -1,0 +1,18 @@
+{
+  "project": "riff-city",
+  "provenance": {
+    "version": "1.4.1",
+    "format": "complete runnable static source snapshot",
+    "accepted_package_sha256": "c6d7e5b08f622be7a42f511320c0fed7dc18e4e6f203b06837e19d448285c2ec"
+  },
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "b33d34e54a95a6eb2cea7373c09e21c1ca423b014b83ad7f54ef55229fdace3e"
+    },
+    {
+      "path": "HOW-TO-HOST.txt",
+      "sha256": "1017ddaaa68e8dd9b66461dcefeac0618345b44acd090049a38f5ae6d6393912"
+    }
+  ]
+}

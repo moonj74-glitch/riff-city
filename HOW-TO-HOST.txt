@@ -1,0 +1,8 @@
+Riff City v1.4.1 (build 1.4.1+e2b6d648)
+
+index.html is the whole game in one file. Open it in a current browser, or upload it to any static web host
+(for example Netlify Drop, GitHub Pages or a school web server). No server code or database is needed.
+Progress saves in each player's own browser. Web fonts load from Google Fonts and fall back to system fonts offline.
+
+Saves: a save from Riff City 1.0 to 1.4 is copied or updated once, after an exact copy is kept.
+Older versions cannot open saves made by this version; they leave them untouched.
