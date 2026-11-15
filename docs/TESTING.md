@@ -1,3 +1,24 @@
+# Riff City v1.7.1 — testing record
+
+Run on 2026-11-15 against build `1.7.1+c7b26b22` (Linux container, Node 22, headless Chromium),
+on branch `claude/riff-city-1.8-polish` of moonj74-glitch/riff-city.
+
+```
+node tools/build.mjs                                     # Built Riff City 1.7.1+c7b26b22: page 639 KB
+node --test tests/unit/*.test.mjs                        # tests 74, pass 74, fail 0
+node --test --test-concurrency=1 tests/e2e/*.test.mjs    # tests 73, pass 73, fail 0 (about 259 s)
+```
+
+New in `tests/e2e/polish17.test.mjs` (2): at 375x667 with touch, the mission bar is sticky at the
+bottom, shows "1/2 done", changes to "✓ Ready" after four taps on the grid, and tapping it brings
+the checklist into view; the two decks share one row; a locked look is announced "Headphones,
+locked". Phone screenshots of the title, look picker, map and every step of Block Party, Rooftop
+Reply, Studio Time and Rhythm Junction were looked over; a contrast scan ran in light and dark.
+
+Not covered: real iPhone or iPad, Safari, listening, fun.
+
+---
+
 # Riff City v1.7.0 — testing record
 
 Run on 2026-11-10 against build `1.7.0+80554a89` (Linux container, Node 22, headless Chromium).

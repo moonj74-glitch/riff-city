@@ -4,7 +4,7 @@
 (function (RC) {
   'use strict';
 
-  RC.VERSION = '1.7.0';
+  RC.VERSION = '1.7.1';
   RC.BUILD = '__RC_BUILD__';
 
   const util = {

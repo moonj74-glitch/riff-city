@@ -141,9 +141,9 @@ input[type="range"] { accent-color: var(--blue); }
 /* ---------- Segmented controls ---------- */
 .seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .seg-label { font-size: 0.85rem; color: var(--ink-2); margin-right: 4px; }
-.seg-btn { border: 2px solid var(--ink); background: var(--card); padding: 5px 12px; min-height: 36px; border-radius: var(--radius); cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.seg-btn { border: 2px solid var(--ink); background: var(--card); padding: 5px 12px; min-height: 36px; min-width: 40px; border-radius: var(--radius); cursor: pointer; font-weight: 700; font-size: 0.9rem; }
 .seg-btn[aria-checked="true"] { background: var(--ink); color: var(--card); }
-.seg.small .seg-btn { padding: 3px 9px; min-height: 32px; font-size: 0.82rem; }
+.seg.small .seg-btn { padding: 3px 9px; min-height: 36px; min-width: 40px; font-size: 0.82rem; }
 .hear-note { min-height: 1em; font-size: 0.85rem; color: var(--pink); margin: 6px 0 0; }
 
 /* ---------- Scenes ---------- */
@@ -533,7 +533,13 @@ button.pr-count { cursor: pointer; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .decks { grid-template-columns: minmax(0, 1fr); }
+  /* Phones: both copies side by side, so you never scroll between them while a record plays (1.8.0). */
+  .decks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .deck { padding: 8px; gap: 8px; }
+  .deck .vinyl { width: 96px; }
+  .deck .recmap { font-size: 0.56rem; height: 24px; }
+  .deck .row-gap { flex-direction: column; width: 100%; gap: 6px; }
+  .deck .row-gap .btn { width: 100%; padding-left: 6px; padding-right: 6px; }
   .xfader { display: none; }
   .vol-wrap { display: none; }
   .wordmark { font-size: 1rem; }
@@ -930,6 +936,23 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 .town-overlay .marker { position: absolute; width: calc(34px * var(--s)); height: calc(34px * var(--s)); margin: calc(-17px * var(--s)) 0 0 calc(-17px * var(--s)); }
 .town-overlay .marker i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #FFE8A8; border: calc(3px * var(--s) + 0.5px) solid #1B1838; color: #C8463A; font-style: normal;
   font-family: 'Bangers', 'Bungee', Impact, sans-serif; font-size: calc(22px * var(--s)); line-height: 1; animation: hop 1.4s ease-in-out infinite; will-change: transform; }
+.av-opt small { margin-left: 4px; }
+/* Mission navigation (1.7.1): checklist progress chip, shown where the checklist is below the step. */
+.nav-progress { display: none; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 0.85rem; min-height: 40px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.nav-progress.ok { background: var(--tint-mint); }
+.nav-prev .lbl-short { display: none; }
+@media (max-width: 900px) { .nav-progress { display: inline-block; } }
+@media (max-width: 640px) {
+  .mission-nav { position: sticky; bottom: 0; z-index: 6; background: var(--paper); flex-wrap: nowrap; gap: 6px; margin-top: 16px; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.25); }
+  .mission-nav .flex { display: none; }
+  .mission-nav .nav-progress { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mission-nav .btn { padding-left: 9px; padding-right: 9px; white-space: nowrap; flex: 0 0 auto; }
+  .mission-nav .btn.big { font-size: 0.98rem; padding: 9px 11px; }
+  .nav-progress { font-size: 0.8rem; padding: 4px 8px; }
+  .nav-prev .lbl-long { display: none; }
+  .nav-prev .lbl-short { display: inline; font-size: 1.3rem; line-height: 1; }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
 
 </style>
 <div id="app"><header id="topbar" class="topbar"></header><main id="main"></main></div>
@@ -943,8 +966,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 (function (RC) {
   'use strict';
 
-  RC.VERSION = '1.7.0';
-  RC.BUILD = '1.7.0+80554a89';
+  RC.VERSION = '1.7.1';
+  RC.BUILD = '1.7.1+c7b26b22';
 
   const util = {
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
@@ -5042,7 +5065,10 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     const content = h('div.step-content');
     const side = h('aside.step-side');
     const contBtn = h('button.btn.primary.big', { type: 'button' }, run.step === total - 1 ? (def.finishLabel || 'Finish mission') : 'Continue →');
-    const prevBtn = h('button.btn', { type: 'button', disabled: run.step === 0 ? true : undefined }, '← Previous');
+    const prevBtn = h('button.btn.nav-prev', { type: 'button', 'aria-label': 'Previous step', disabled: run.step === 0 ? true : undefined }, h('span.lbl-long', '← Previous'), h('span.lbl-short', { 'aria-hidden': 'true' }, '‹'));
+    // Phones: the navigation bar stays at the bottom of the screen and shows how much of the
+    // checklist is done; tapping it scrolls to the checklist (1.7.1).
+    const progressBtn = h('button.nav-progress', { type: 'button', onclick: () => side.scrollIntoView({ behavior: RC.app.reducedMotion() ? 'auto' : 'smooth', block: 'start' }) });
     const status = h('p.gate-note', { 'aria-live': 'polite' });
 
     const ctx = {
@@ -5069,7 +5095,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       h('div.mission-grid', h('div.mission-main', talk, content), side),
       h('nav.mission-nav', { 'aria-label': 'Mission navigation' },
         h('button.btn', { type: 'button', onclick: () => { RC.app.saveNow(); RC.app.go('map'); } }, '← Map'),
-        prevBtn, h('span.flex'), contBtn)));
+        prevBtn, h('span.flex'), progressBtn, contBtn)));
 
     function refresh() {
       const g = gate(step, ctx);
@@ -5082,6 +5108,10 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       }
       contBtn.disabled = !g.ok;
       contBtn.setAttribute('aria-disabled', g.ok ? 'false' : 'true');
+      const met = g.items ? g.items.filter((x) => x.met).length : 0;
+      progressBtn.textContent = g.ok ? '✓ Ready' : g.items ? met + '/' + g.items.length + ' done' : 'To do ↑';
+      progressBtn.classList.toggle('ok', g.ok);
+      progressBtn.setAttribute('aria-label', (g.ok ? 'Checklist complete' : g.items ? 'Checklist: ' + met + ' of ' + g.items.length + ' done' : 'What is left to do') + '. Show the checklist.');
       status.textContent = g.ok ? '' : (step.gateText || 'Finish the checklist to continue.');
       side.appendChild(status);
       RC.app.save();
@@ -7114,17 +7144,18 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     const draw = () => { preview.innerHTML = '<svg viewBox="-60 -190 120 200" width="132" height="220" aria-hidden="true">' + RC.townArt.defs() +
       '<ellipse cx="0" cy="2" rx="52" ry="10" fill="#7A5CC8" stroke="#1B1530" stroke-width="3"/><g class="av-fig">' + RC.townArt.comicFigure(RC.ui.comicLook(a)) + '</g></svg>'; };
     const row = (label, key, options) => h('div.av-row', h('p.av-label', label), h('div.av-opts', { role: 'radiogroup', 'aria-label': label }, options.map((op) =>
-      h('button.av-opt', { type: 'button', role: 'radio', 'aria-checked': a[key] === op.v ? 'true' : 'false', 'aria-label': op.label, disabled: op.locked ? true : undefined,
+      h('button.av-opt', { type: 'button', role: 'radio', 'aria-checked': a[key] === op.v ? 'true' : 'false', 'aria-label': op.label + (op.locked ? ', locked' : ''), disabled: op.locked ? true : undefined,
         style: op.color ? { '--sw': op.color } : null,
         onclick: (e) => { a[key] = op.v; e.currentTarget.parentNode.querySelectorAll('.av-opt').forEach((b) => b.setAttribute('aria-checked', b === e.currentTarget ? 'true' : 'false')); draw(); app.save(); } },
-        op.color ? h('span.sw') : op.label, op.locked ? h('small', ' (locked)') : null))));
+        op.color ? h('span.sw') : op.label, op.locked ? h('small', '🔒') : null))));
     draw();
     const body = h('div.avatar-ed', preview, h('div',
       row('Skin tone', 'skin', RC.ui.SKIN.map((c, i) => ({ v: i, color: c, label: 'Skin tone ' + (i + 1) }))),
       row('Hair', 'hair', RC.ui.HAIR_STYLES.map((l, i) => ({ v: i, label: l }))),
       row('Hair color', 'hairColor', RC.ui.HAIR_COLOR.map((c, i) => ({ v: i, color: c, label: 'Hair color ' + (i + 1) }))),
       row('Top', 'top', RC.ui.TOP.map((c, i) => ({ v: i, color: c, label: 'Top color ' + (i + 1) }))),
-      row('Extra', 'accessory', RC.ui.ACCESSORIES.map((x) => ({ v: x.id, label: x.label, locked: (x.unlock && !st.progress.done[x.unlock]) || (x.unlockTown && !st.town.observed.includes(x.unlockTown)) || (x.unlockArcade && RC.arcade.doneCount(st.arcade) < x.unlockArcade) || (x.unlockCase2 && !RC.kase2.isComplete(st.case2)) })))));
+      row('Extra', 'accessory', RC.ui.ACCESSORIES.map((x) => ({ v: x.id, label: x.label, locked: (x.unlock && !st.progress.done[x.unlock]) || (x.unlockTown && !st.town.observed.includes(x.unlockTown)) || (x.unlockArcade && RC.arcade.doneCount(st.arcade) < x.unlockArcade) || (x.unlockCase2 && !RC.kase2.isComplete(st.case2)) }))),
+      h('p.small.muted', '🔒 Locked looks open up as you play: finish missions, clear arcade levels and solve the Crate Lane cases.')));
     RC.ui.dialog({ title: first ? 'Pick your look' : 'Your look', body, wide: true,
       actions: [h('button.btn.primary', { type: 'button', onclick: () => { st.avatarChosen = true; app.saveNow(); RC.ui.closeDialog(); } }, first ? 'Let\'s go' : 'Done')],
       onClose: () => { st.avatarChosen = true; app.save(); } });

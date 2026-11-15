@@ -116,3 +116,41 @@ test('Crate Lane: every place can be reached by a route, walking never jumps, pe
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+// ---------- 1.7.1 ----------
+test('1.7.1 phone: the bottom bar shows checklist progress, follows the step, and jumps to the checklist', { timeout: 90000 }, async () => {
+  const { page, errors } = await open(browser, { viewport: { width: 375, height: 667 }, touch: true, mobile: true });
+  await startMusic(page);
+  await page.evaluate(() => { const st = RC.app.state; RC.runner.open('block'); st.runs.block.step = RC.missions.byId.block.steps.findIndex((s) => s.id === 'subdivide'); RC.runner.open('block'); });
+  await page.waitForSelector('.nav-progress');
+  assert.equal(await page.textContent('.nav-progress'), '1/2 done');
+  const bar = await page.$eval('.mission-nav', (n) => { const r = n.getBoundingClientRect(); return { pos: getComputedStyle(n).position, bottom: Math.round(r.bottom) }; });
+  assert.equal(bar.pos, 'sticky');
+  assert.ok(bar.bottom <= 667 && bar.bottom > 600, 'pinned to the bottom of the screen (' + bar.bottom + ')');
+  for (const s of [2, 6, 10, 14]) await page.tap(`.step-content button.cell[data-row="3"][data-step="${s}"]`);
+  assert.equal(await page.textContent('.nav-progress'), '✓ Ready');
+  assert.equal(await page.isDisabled('.mission-nav .btn.primary'), false);
+  await page.tap('.nav-progress');
+  await page.waitForFunction(() => { const r = document.querySelector('.step-side').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+  assert.equal(await noHorizontalScroll(page), true);
+  assert.match(await page.getAttribute('.nav-progress', 'aria-label'), /Checklist complete/);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test('1.7.1 phone: both record decks sit side by side; locked looks say so', { timeout: 60000 }, async () => {
+  const { page, errors } = await open(browser, { viewport: { width: 375, height: 667 }, touch: true, mobile: true });
+  await startMusic(page);
+  await page.evaluate(() => { const st = RC.app.state; RC.runner.open('block'); st.runs.block.step = RC.missions.byId.block.steps.findIndex((s) => s.id === 'decks'); RC.runner.open('block'); });
+  await page.waitForSelector('.deck');
+  const tops = await page.$$eval('.deck', (d) => d.map((x) => Math.round(x.getBoundingClientRect().top)));
+  assert.equal(tops.length, 2);
+  assert.equal(tops[0], tops[1], 'same row');
+  assert.equal(await noHorizontalScroll(page), true);
+  await page.evaluate(() => RC.app.showAvatar(false));
+  await page.waitForSelector('.av-opt');
+  assert.equal(await page.getAttribute('.av-opt[aria-label^="Headphones"]', 'aria-label'), 'Headphones, locked');
+  assert.match(await page.textContent('.dialog'), /Locked looks open up as you play/);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

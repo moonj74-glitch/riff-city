@@ -153,17 +153,18 @@
     const draw = () => { preview.innerHTML = '<svg viewBox="-60 -190 120 200" width="132" height="220" aria-hidden="true">' + RC.townArt.defs() +
       '<ellipse cx="0" cy="2" rx="52" ry="10" fill="#7A5CC8" stroke="#1B1530" stroke-width="3"/><g class="av-fig">' + RC.townArt.comicFigure(RC.ui.comicLook(a)) + '</g></svg>'; };
     const row = (label, key, options) => h('div.av-row', h('p.av-label', label), h('div.av-opts', { role: 'radiogroup', 'aria-label': label }, options.map((op) =>
-      h('button.av-opt', { type: 'button', role: 'radio', 'aria-checked': a[key] === op.v ? 'true' : 'false', 'aria-label': op.label, disabled: op.locked ? true : undefined,
+      h('button.av-opt', { type: 'button', role: 'radio', 'aria-checked': a[key] === op.v ? 'true' : 'false', 'aria-label': op.label + (op.locked ? ', locked' : ''), disabled: op.locked ? true : undefined,
         style: op.color ? { '--sw': op.color } : null,
         onclick: (e) => { a[key] = op.v; e.currentTarget.parentNode.querySelectorAll('.av-opt').forEach((b) => b.setAttribute('aria-checked', b === e.currentTarget ? 'true' : 'false')); draw(); app.save(); } },
-        op.color ? h('span.sw') : op.label, op.locked ? h('small', ' (locked)') : null))));
+        op.color ? h('span.sw') : op.label, op.locked ? h('small', '🔒') : null))));
     draw();
     const body = h('div.avatar-ed', preview, h('div',
       row('Skin tone', 'skin', RC.ui.SKIN.map((c, i) => ({ v: i, color: c, label: 'Skin tone ' + (i + 1) }))),
       row('Hair', 'hair', RC.ui.HAIR_STYLES.map((l, i) => ({ v: i, label: l }))),
       row('Hair color', 'hairColor', RC.ui.HAIR_COLOR.map((c, i) => ({ v: i, color: c, label: 'Hair color ' + (i + 1) }))),
       row('Top', 'top', RC.ui.TOP.map((c, i) => ({ v: i, color: c, label: 'Top color ' + (i + 1) }))),
-      row('Extra', 'accessory', RC.ui.ACCESSORIES.map((x) => ({ v: x.id, label: x.label, locked: (x.unlock && !st.progress.done[x.unlock]) || (x.unlockTown && !st.town.observed.includes(x.unlockTown)) || (x.unlockArcade && RC.arcade.doneCount(st.arcade) < x.unlockArcade) || (x.unlockCase2 && !RC.kase2.isComplete(st.case2)) })))));
+      row('Extra', 'accessory', RC.ui.ACCESSORIES.map((x) => ({ v: x.id, label: x.label, locked: (x.unlock && !st.progress.done[x.unlock]) || (x.unlockTown && !st.town.observed.includes(x.unlockTown)) || (x.unlockArcade && RC.arcade.doneCount(st.arcade) < x.unlockArcade) || (x.unlockCase2 && !RC.kase2.isComplete(st.case2)) }))),
+      h('p.small.muted', '🔒 Locked looks open up as you play: finish missions, clear arcade levels and solve the Crate Lane cases.')));
     RC.ui.dialog({ title: first ? 'Pick your look' : 'Your look', body, wide: true,
       actions: [h('button.btn.primary', { type: 'button', onclick: () => { st.avatarChosen = true; app.saveNow(); RC.ui.closeDialog(); } }, first ? 'Let\'s go' : 'Done')],
       onClose: () => { st.avatarChosen = true; app.save(); } });

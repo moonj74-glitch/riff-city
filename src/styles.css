@@ -134,9 +134,9 @@ input[type="range"] { accent-color: var(--blue); }
 /* ---------- Segmented controls ---------- */
 .seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .seg-label { font-size: 0.85rem; color: var(--ink-2); margin-right: 4px; }
-.seg-btn { border: 2px solid var(--ink); background: var(--card); padding: 5px 12px; min-height: 36px; border-radius: var(--radius); cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.seg-btn { border: 2px solid var(--ink); background: var(--card); padding: 5px 12px; min-height: 36px; min-width: 40px; border-radius: var(--radius); cursor: pointer; font-weight: 700; font-size: 0.9rem; }
 .seg-btn[aria-checked="true"] { background: var(--ink); color: var(--card); }
-.seg.small .seg-btn { padding: 3px 9px; min-height: 32px; font-size: 0.82rem; }
+.seg.small .seg-btn { padding: 3px 9px; min-height: 36px; min-width: 40px; font-size: 0.82rem; }
 .hear-note { min-height: 1em; font-size: 0.85rem; color: var(--pink); margin: 6px 0 0; }
 
 /* ---------- Scenes ---------- */
@@ -526,7 +526,13 @@ button.pr-count { cursor: pointer; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .decks { grid-template-columns: minmax(0, 1fr); }
+  /* Phones: both copies side by side, so you never scroll between them while a record plays (1.8.0). */
+  .decks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .deck { padding: 8px; gap: 8px; }
+  .deck .vinyl { width: 96px; }
+  .deck .recmap { font-size: 0.56rem; height: 24px; }
+  .deck .row-gap { flex-direction: column; width: 100%; gap: 6px; }
+  .deck .row-gap .btn { width: 100%; padding-left: 6px; padding-right: 6px; }
   .xfader { display: none; }
   .vol-wrap { display: none; }
   .wordmark { font-size: 1rem; }
@@ -923,3 +929,20 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 .town-overlay .marker { position: absolute; width: calc(34px * var(--s)); height: calc(34px * var(--s)); margin: calc(-17px * var(--s)) 0 0 calc(-17px * var(--s)); }
 .town-overlay .marker i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #FFE8A8; border: calc(3px * var(--s) + 0.5px) solid #1B1838; color: #C8463A; font-style: normal;
   font-family: 'Bangers', 'Bungee', Impact, sans-serif; font-size: calc(22px * var(--s)); line-height: 1; animation: hop 1.4s ease-in-out infinite; will-change: transform; }
+.av-opt small { margin-left: 4px; }
+/* Mission navigation (1.7.1): checklist progress chip, shown where the checklist is below the step. */
+.nav-progress { display: none; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 0.85rem; min-height: 40px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.nav-progress.ok { background: var(--tint-mint); }
+.nav-prev .lbl-short { display: none; }
+@media (max-width: 900px) { .nav-progress { display: inline-block; } }
+@media (max-width: 640px) {
+  .mission-nav { position: sticky; bottom: 0; z-index: 6; background: var(--paper); flex-wrap: nowrap; gap: 6px; margin-top: 16px; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.25); }
+  .mission-nav .flex { display: none; }
+  .mission-nav .nav-progress { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mission-nav .btn { padding-left: 9px; padding-right: 9px; white-space: nowrap; flex: 0 0 auto; }
+  .mission-nav .btn.big { font-size: 0.98rem; padding: 9px 11px; }
+  .nav-progress { font-size: 0.8rem; padding: 4px 8px; }
+  .nav-prev .lbl-long { display: none; }
+  .nav-prev .lbl-short { display: inline; font-size: 1.3rem; line-height: 1; }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}

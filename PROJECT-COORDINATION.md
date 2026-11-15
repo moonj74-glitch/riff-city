@@ -28,3 +28,11 @@ Setup work authorizes repository and chat links. Game changes, deployment, publi
 - Next: Jason plays Block Party and the Crate Lane opening, noting one fun and one confusing moment. Keep city expansion, microphone and Penny ending holds.
 
 All three chats have the installed VG WORKFLOWv2. Source/hash checks during setup are not gameplay, security, device or human-playtest passes. Preserve originals and saves. No implementation, merge, deployment, public sharing or spending starts from this receipt. Routine individual-game reports stay with the owner and Master Games, not HUB.
+
+## Working branch: 1.7.1 phone polish (2026-11-15)
+
+- Branch `claude/riff-city-1.8-polish`, from `setup/riff-city-v1.7-source` at feba5f0. Not merged.
+- Requested by Jason directly ("improve this in any way") while the GPT owner chat was unavailable.
+- Build `1.7.1+c7b26b22`: unit 74/74 and browser 73/73 (Linux, Node 22, headless Chromium). No device,
+  Safari or human playtest. No gameplay or content change; holds unchanged; nothing deployed.
+- Playable entry on this branch: `dist/standalone/index.html`.

@@ -1,3 +1,13 @@
+# RIFF CITY — HANDOFF 13 (1.7.1)
+
+Phone polish at Jason's request ("improve this in any way") while ChatGPT was down. Branch
+`claude/riff-city-1.8-polish`, started from `setup/riff-city-v1.7-source` at feba5f0. Not merged,
+not published. No gameplay, story or content change; city expansion, microphone and Penny's
+ending holds unchanged. Details in CHANGELOG 1.7.1. Changed: `11-runner.js` (bottom bar),
+`20-app.js` (look picker), `styles.css`, version files, tests, docs.
+
+---
+
 # RIFF CITY — HANDOFF 12 (1.7.0)
 
 Phone polish from the VG AUTONOMYv1 session (stopped at Jason's wrap-up request, then finished

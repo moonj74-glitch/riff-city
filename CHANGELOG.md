@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.1 — 2026-11-15 (phone polish at Jason's request while ChatGPT was down; not published)
+
+Built on 1.7.0 (build `1.7.0+80554a89`). Save format unchanged (schema 5). No gameplay,
+story or content change; holds unchanged.
+
+- **Phone bottom bar in missions**: the Map, Previous and Continue bar stays at the bottom of the
+  screen on phones and shows checklist progress ("1/2 done", "✓ Ready"). Tapping it scrolls to
+  the checklist, so a player no longer has to scroll down to learn whether a change counted.
+  Previous is a compact ‹ on phones (still announced as "Previous step").
+- **DJ decks side by side on phones**: in Block Party's "stretch the break", both copies and all
+  four buttons are on screen together, so nobody has to scroll between records while one plays.
+- **Look picker**: locked looks show a lock icon (was "Headphones(locked)" with no space), are
+  announced as locked, and a line explains how looks unlock.
+- **Small buttons**: segment buttons (such as the "f" dynamic) are at least 40 px wide.
+- Checked, nothing to change: text contrast on the title, look picker, map, a mission, the
+  arcade, a level, Crate Lane and Settings in light and dark (only icons and a screen-reader
+  label fell under 4.5:1, and those meet the 3:1 rule for graphics).
+
 ## 1.7.0 — 2026-11-10 (phone polish and fixes from the VG AUTONOMYv1 session; not published)
 
 Built on 1.6.0 (build `1.6.0+428e5736`), unchanged as a package. Save format unchanged (schema 5).

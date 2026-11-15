@@ -129,7 +129,10 @@
     const content = h('div.step-content');
     const side = h('aside.step-side');
     const contBtn = h('button.btn.primary.big', { type: 'button' }, run.step === total - 1 ? (def.finishLabel || 'Finish mission') : 'Continue →');
-    const prevBtn = h('button.btn', { type: 'button', disabled: run.step === 0 ? true : undefined }, '← Previous');
+    const prevBtn = h('button.btn.nav-prev', { type: 'button', 'aria-label': 'Previous step', disabled: run.step === 0 ? true : undefined }, h('span.lbl-long', '← Previous'), h('span.lbl-short', { 'aria-hidden': 'true' }, '‹'));
+    // Phones: the navigation bar stays at the bottom of the screen and shows how much of the
+    // checklist is done; tapping it scrolls to the checklist (1.7.1).
+    const progressBtn = h('button.nav-progress', { type: 'button', onclick: () => side.scrollIntoView({ behavior: RC.app.reducedMotion() ? 'auto' : 'smooth', block: 'start' }) });
     const status = h('p.gate-note', { 'aria-live': 'polite' });
 
     const ctx = {
@@ -156,7 +159,7 @@
       h('div.mission-grid', h('div.mission-main', talk, content), side),
       h('nav.mission-nav', { 'aria-label': 'Mission navigation' },
         h('button.btn', { type: 'button', onclick: () => { RC.app.saveNow(); RC.app.go('map'); } }, '← Map'),
-        prevBtn, h('span.flex'), contBtn)));
+        prevBtn, h('span.flex'), progressBtn, contBtn)));
 
     function refresh() {
       const g = gate(step, ctx);
@@ -169,6 +172,10 @@
       }
       contBtn.disabled = !g.ok;
       contBtn.setAttribute('aria-disabled', g.ok ? 'false' : 'true');
+      const met = g.items ? g.items.filter((x) => x.met).length : 0;
+      progressBtn.textContent = g.ok ? '✓ Ready' : g.items ? met + '/' + g.items.length + ' done' : 'To do ↑';
+      progressBtn.classList.toggle('ok', g.ok);
+      progressBtn.setAttribute('aria-label', (g.ok ? 'Checklist complete' : g.items ? 'Checklist: ' + met + ' of ' + g.items.length + ' done' : 'What is left to do') + '. Show the checklist.');
       status.textContent = g.ok ? '' : (step.gateText || 'Finish the checklist to continue.');
       side.appendChild(status);
       RC.app.save();
