@@ -36,3 +36,5 @@ All three chats have the installed VG WORKFLOWv2. Source/hash checks during setu
 - Build `1.7.1+c7b26b22`: unit 74/74 and browser 73/73 (Linux, Node 22, headless Chromium). No device,
   Safari or human playtest. No gameplay or content change; holds unchanged; nothing deployed.
 - Playable entry on this branch: `dist/standalone/index.html`.
+- 1.7.2 (same branch): arcade goals before the work on phones. Build `1.7.2+c07539ce`: unit 74/74,
+  browser 74/74 (headless Chromium). No device or human playtest.

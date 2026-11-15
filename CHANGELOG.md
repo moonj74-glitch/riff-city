@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.2 — 2026-11-15 (one more phone fix; not published)
+
+- **Arcade levels on phones**: the goal checklist now comes before the work (it was about 1,000 px
+  down the page, below the whole drum grid), and the "level clear" card scrolls into view when
+  you finish. No level, check or save change.
+
 ## 1.7.1 — 2026-11-15 (phone polish at Jason's request while ChatGPT was down; not published)
 
 Built on 1.7.0 (build `1.7.0+80554a89`). Save format unchanged (schema 5). No gameplay,

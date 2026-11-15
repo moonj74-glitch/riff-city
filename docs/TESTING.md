@@ -1,3 +1,18 @@
+# Riff City v1.7.2 — testing record
+
+Run on 2026-11-15 against build `1.7.2+c07539ce` (Linux container, Node 22, headless Chromium),
+branch `claude/riff-city-1.8-polish`.
+
+```
+node --test tests/unit/*.test.mjs                        # tests 74, pass 74, fail 0
+node --test --test-concurrency=1 tests/e2e/*.test.mjs    # tests 74, pass 74, fail 0 (about 260 s)
+```
+
+New: at 375x667 with touch, "Four on the Floor" shows its goal above the grid, eight taps clear
+it, and the "level clear" card comes into view. Not covered: real devices, Safari, listening, fun.
+
+---
+
 # Riff City v1.7.1 — testing record
 
 Run on 2026-11-15 against build `1.7.1+c7b26b22` (Linux container, Node 22, headless Chromium),

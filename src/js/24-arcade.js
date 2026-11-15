@@ -271,7 +271,15 @@
     let mutedEver = mutedNow();
     const notePictures = () => { usedPictures = true; };
     const before = st.arcade.done[id] ? h('p.small.muted.already', '★ You cleared this level before. Play it again any time.') : null;
-    function renderClear(card) { clear(clearBox); if (before) clearBox.appendChild(before); if (card) clearBox.appendChild(card); }
+    function renderClear(card) {
+      clear(clearBox);
+      if (before) clearBox.appendChild(before);
+      if (card) {
+        clearBox.appendChild(card);
+        // Phones show the goal above the work (1.7.1): bring the "level clear" card into view.
+        if (RC.ed.narrowKeys && RC.ed.narrowKeys() && card.scrollIntoView) card.scrollIntoView({ behavior: RC.app.reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
+    }
 
     function evaluate() {
       if (mutedNow()) mutedEver = true;

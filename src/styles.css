@@ -749,6 +749,8 @@ button.pr-count { cursor: pointer; }
 @media (max-width: 900px) { .lv-layout { grid-template-columns: 1fr; } }
 .lv-side { position: sticky; top: 76px; display: grid; gap: 12px; }
 @media (max-width: 900px) { .lv-side { position: static; } }
+/* Phones (1.7.1): the goal comes before the work, so you read what to build before building it. */
+@media (max-width: 560px) { .lv-layout .lv-side { order: -1; margin-top: 12px; } }
 .lv-check .checklist { margin: 0; }
 .clear-card { border: 3px solid var(--ink); border-radius: 12px; padding: 14px; background: #FFF4C8; color: #1B1530; box-shadow: 5px 5px 0 var(--shadow); animation: pop-in 0.35s ease-out; }
 .clear-card .btn { min-height: 44px; }

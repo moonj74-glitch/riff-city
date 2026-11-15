@@ -756,6 +756,8 @@ button.pr-count { cursor: pointer; }
 @media (max-width: 900px) { .lv-layout { grid-template-columns: 1fr; } }
 .lv-side { position: sticky; top: 76px; display: grid; gap: 12px; }
 @media (max-width: 900px) { .lv-side { position: static; } }
+/* Phones (1.7.1): the goal comes before the work, so you read what to build before building it. */
+@media (max-width: 560px) { .lv-layout .lv-side { order: -1; margin-top: 12px; } }
 .lv-check .checklist { margin: 0; }
 .clear-card { border: 3px solid var(--ink); border-radius: 12px; padding: 14px; background: #FFF4C8; color: #1B1530; box-shadow: 5px 5px 0 var(--shadow); animation: pop-in 0.35s ease-out; }
 .clear-card .btn { min-height: 44px; }
@@ -966,8 +968,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 (function (RC) {
   'use strict';
 
-  RC.VERSION = '1.7.1';
-  RC.BUILD = '1.7.1+c7b26b22';
+  RC.VERSION = '1.7.2';
+  RC.BUILD = '1.7.2+c07539ce';
 
   const util = {
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
@@ -9697,7 +9699,15 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     let mutedEver = mutedNow();
     const notePictures = () => { usedPictures = true; };
     const before = st.arcade.done[id] ? h('p.small.muted.already', '★ You cleared this level before. Play it again any time.') : null;
-    function renderClear(card) { clear(clearBox); if (before) clearBox.appendChild(before); if (card) clearBox.appendChild(card); }
+    function renderClear(card) {
+      clear(clearBox);
+      if (before) clearBox.appendChild(before);
+      if (card) {
+        clearBox.appendChild(card);
+        // Phones show the goal above the work (1.7.1): bring the "level clear" card into view.
+        if (RC.ed.narrowKeys && RC.ed.narrowKeys() && card.scrollIntoView) card.scrollIntoView({ behavior: RC.app.reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
+    }
 
     function evaluate() {
       if (mutedNow()) mutedEver = true;

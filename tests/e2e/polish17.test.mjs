@@ -154,3 +154,19 @@ test('1.7.1 phone: both record decks sit side by side; locked looks say so', { t
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test('1.7.2 phone: an arcade level shows its goal before the work, and the clear card comes into view', { timeout: 60000 }, async () => {
+  const { page, errors } = await open(browser, { viewport: { width: 375, height: 667 }, touch: true, mobile: true });
+  await startMusic(page);
+  await page.evaluate(() => RC.app.go('arcade', { level: 'four-floor' }));
+  await page.waitForSelector('.lv-side');
+  const order = await page.evaluate(() => document.querySelector('.lv-side').getBoundingClientRect().top < document.querySelector('.lv-layout .rig, .lv-layout .sg-block, .lv-layout button.cell').getBoundingClientRect().top);
+  assert.ok(order, 'goal above the grid');
+  for (const s of [0, 4, 8, 12]) await page.tap(`.level-screen button.cell[data-row="0"][data-step="${s}"]`);
+  for (const s of [2, 6, 10, 14]) await page.tap(`.level-screen button.cell[data-row="3"][data-step="${s}"]`);
+  await page.waitForSelector('.clear-card');
+  await page.waitForFunction(() => { const r = document.querySelector('.clear-card').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }, null, { timeout: 5000 });
+  assert.equal(await noHorizontalScroll(page), true);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
