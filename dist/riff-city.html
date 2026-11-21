@@ -989,7 +989,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   'use strict';
 
   RC.VERSION = '1.8.0';
-  RC.BUILD = '1.8.0+8f109a8f';
+  RC.BUILD = '1.8.0+285104de';
 
   const util = {
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
@@ -7667,19 +7667,26 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     try { res = store.importSong(text); } catch (e) { RC.ui.toast(e.message, 'warn'); return; }
     const src = songSource(res.comp);
     const play = ed.playButton(() => src, { label: 'Play this song' });
+    const title = res.title ? 'Song: ' + res.title : 'A friend\'s song';
+    const top = [h('div.row-gap', play), songSummary(res.comp),
+      res.fixed ? h('p.small.muted', 'Some parts of this code were not recognized and use the starting values instead.') : null];
+    const done = () => { if (play._dispose) play._dispose(); tr.stop(); };
+    // No replacement without a recoverable copy of the current song (GPT RCv44): listen only.
+    if (!store.canWrite()) {
+      RC.ui.dialog({ title, onClose: done, body: h('div', ...top,
+        h('p.small', 'Riff City is not saving on this device right now, so it cannot keep a copy of your Studio song. You can listen to this one, but it cannot replace yours until saving works again (see Settings).')),
+      actions: [h('button.btn.primary', { type: 'button', onclick: () => RC.ui.closeDialog() }, 'Close')] });
+      return;
+    }
     RC.ui.confirm({
-      title: res.title ? 'Song: ' + res.title : 'A friend\'s song', yes: 'Put it in my Studio', danger: true,
-      body: h('div', h('div.row-gap', play), songSummary(res.comp),
-        res.fixed ? h('p.small.muted', 'Some parts of this code were not recognized and use the starting values instead.') : null,
-        // Only promise a backup when one can actually be written (Vibe RCv42).
-        h('p.small', store.canWrite()
-          ? 'Putting it in your Studio replaces your current Studio music. Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first (Settings > Restore previous save).'
-          : 'Riff City is not saving on this device right now, so no copy can be kept: putting it in your Studio replaces your current Studio music for this visit only. Your saved progress on this device is not changed.')),
+      title, yes: 'Put it in my Studio', danger: true,
+      body: h('div', ...top,
+        h('p', h('strong', 'This replaces your Studio song.'), ' Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first, so you can get your song back with Settings > Restore previous save.')),
     }).then((ok) => {
-      if (play._dispose) play._dispose();
-      tr.stop();
+      done();
       if (!ok) return;
-      if (store.canWrite() && !store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
+      app.saveNow();   // the kept copy must hold the Studio song as it is right now
+      if (!store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
       app.state.comp = res.comp;
       const saved = store.save(app.state);
       RC.ui.toast(saved ? 'The song is now in your Studio.' : 'The song is in your Studio, but it is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');

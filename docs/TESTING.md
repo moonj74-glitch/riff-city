@@ -1,6 +1,19 @@
 # Riff City v1.8.0 — testing record
 
-**Final build `1.8.0+8f109a8f`** (after Vibe's RCv42 review fixes), same PC and tools, CPU about
+**Playtest candidate `1.8.0+285104de`** (GPT RCv44: no song replacement without a recoverable
+copy). Only `openSong` in `20-app.js` changed after the full run below, so focused checks were run:
+
+```
+node --test "tests/unit/*.test.mjs"                                                        # tests 79, pass 79, fail 0
+node --test --test-concurrency=1 "tests/e2e/features18.test.mjs" "tests/e2e/saves.test.mjs"   # saves 10/10 passed; features18 had 1 test-timing failure (autosave time stamp), fixed in the test
+node --test --test-concurrency=1 "tests/e2e/features18.test.mjs"                           # tests 6, pass 6, fail 0
+```
+
+The song code test now restores the previous save through Settings and finds the old song,
+look and progress; with storage blocked a song code can be heard but not put in the Studio.
+The full browser suite was not rerun on this build.
+
+**Build `1.8.0+8f109a8f`** (after Vibe's RCv42 review fixes), same PC and tools, CPU about
 97% busy from other sessions:
 
 ```

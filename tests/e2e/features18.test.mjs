@@ -102,12 +102,15 @@ test('song codes: share one song into a fresh browser; a damaged code changes no
   await startMusic(b.page);
   await b.page.evaluate(() => { RC.app.state.progress.done.block = 5; RC.app.state.avatar.hair = 3; RC.app.saveNow(); RC.app.go('studio'); });
   await b.page.click('#tab-share');
-  // Opening the Studio fills an empty Pattern B and saves; take the snapshot after that save.
-  const saved = await b.page.evaluate(() => { RC.app.saveNow(); return localStorage.getItem('riffcity.save.v2'); });
+  // Opening the Studio fills an empty Pattern B and autosaves (sometimes again a moment later), so
+  // compare the saved content without its updatedAt time stamp.
+  const savedNow = () => b.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('riffcity.save.v2')); delete s.updatedAt; return JSON.stringify(s); });
+  await b.page.evaluate(() => RC.app.saveNow());
+  const saved = await savedNow();
   await b.page.fill('#song-code-in', 'RIFFSONG1:' + code.slice(10, 60));
   await b.page.click('button:has-text("Open this song")');
   await b.page.waitForSelector('.toast');
-  assert.equal(await b.page.evaluate(() => localStorage.getItem('riffcity.save.v2')), saved, 'a damaged code leaves the save alone');
+  assert.equal(await savedNow(), saved, 'a damaged code leaves the save alone');
   assert.equal(await b.page.$('.dialog'), null);
 
   await b.page.fill('#song-code-in', code);
@@ -124,7 +127,15 @@ test('song codes: share one song into a fresh browser; a damaged code changes no
   assert.equal(JSON.stringify(st.comp), JSON.stringify(Object.assign({}, sentComp, { melody: { call: sentComp.melody.call, response: sentComp.melody.response } })), 'the song arrives intact after reload');
   assert.equal(st.progress.done.block, 5, 'progress untouched');
   assert.equal(st.avatar.hair, 3, 'look untouched');
-  assert.equal(await b.page.evaluate(() => RC.store.hasBackup()), true, 'previous save kept');
+  // Actual recovery, not just a message: Settings > Restore previous save brings the old song back.
+  await b.page.evaluate(() => RC.app.showSettings());
+  await b.page.click('.dialog button:has-text("Restore previous save")');
+  await b.page.click('.dialog-actions button:has-text("Restore")');
+  await b.page.waitForFunction(() => RC.app.state.comp.bpm === 96);
+  const back = await state(b.page);
+  assert.deepEqual(back.comp.arrangement, ['A', 'A'], 'the previous Studio song is back');
+  assert.equal(back.avatar.hair, 3);
+  assert.equal(back.progress.done.block, 5);
   assert.deepEqual(a.errors.concat(b.errors), []);
   await b.ctx.close();
 });
@@ -138,11 +149,13 @@ test('song codes with storage blocked: the dialog does not promise a backup it c
   await page.click('button:has-text("Open this song")');
   await page.waitForSelector('.dialog');
   const text = await page.textContent('.dialog');
-  assert.match(text, /no copy can be kept/);
+  assert.match(text, /cannot keep a copy of your Studio song/);
   assert.doesNotMatch(text, /a copy of your current save is kept first/);
-  await page.click('.dialog-actions button:has-text("Put it in my Studio")');
+  assert.equal(await page.$('.dialog-actions button:has-text("Put it in my Studio")'), null, 'listen only: no replacing without a copy (GPT RCv44)');
+  assert.ok(await page.$('.dialog button:has-text("Play this song")'));
+  await page.click('.dialog-actions button:has-text("Close")');
   await page.waitForFunction(() => !document.querySelector('.dialog'));
-  assert.equal(await page.evaluate(() => RC.app.state.comp.bpm), 101, 'works for this visit');
+  assert.equal(await page.evaluate(() => RC.app.state.comp.bpm), 96, 'the Studio song is unchanged');
   assert.deepEqual(errors, []);
   await page.context().close();
 });
