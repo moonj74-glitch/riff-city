@@ -27,6 +27,9 @@ the arcade's existing store, and older versions keep them untouched. Holds uncha
   game's own data; prints only the guide; contains no player data.
 - **Neon shades** stay unlocked at 39 cleared levels (every level before 1.8), so adding levels
   never re-locks shades a player already earned.
+- After Vibe's independent review (RCv42): the song-import dialog promises a kept copy only when
+  this browser is saving (otherwise it says the replacement lasts for this visit and nothing saved
+  changes), and the 6/8 and 7/8 goal reads "Kick only where each group starts".
 - Held, not built: a bell-pattern (Ewe gankogui) level. GPT's review asked for a precise,
   attributed transcription and context first; a generic 12-pulse grid is not enough.
 

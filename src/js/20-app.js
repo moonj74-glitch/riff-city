@@ -527,7 +527,10 @@
       title: res.title ? 'Song: ' + res.title : 'A friend\'s song', yes: 'Put it in my Studio', danger: true,
       body: h('div', h('div.row-gap', play), songSummary(res.comp),
         res.fixed ? h('p.small.muted', 'Some parts of this code were not recognized and use the starting values instead.') : null,
-        h('p.small', 'Putting it in your Studio replaces your current Studio music. Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first (Settings > Restore previous save).')),
+        // Only promise a backup when one can actually be written (Vibe RCv42).
+        h('p.small', store.canWrite()
+          ? 'Putting it in your Studio replaces your current Studio music. Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first (Settings > Restore previous save).'
+          : 'Riff City is not saving on this device right now, so no copy can be kept: putting it in your Studio replaces your current Studio music for this visit only. Your saved progress on this device is not changed.')),
     }).then((ok) => {
       if (play._dispose) play._dispose();
       tr.stop();

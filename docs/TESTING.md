@@ -1,6 +1,18 @@
 # Riff City v1.8.0 — testing record
 
-Run on 2026-11-21 against build `1.8.0+c9297170` on Jason's PC (Windows 11, Node 26.13.1,
+**Final build `1.8.0+8f109a8f`** (after Vibe's RCv42 review fixes), same PC and tools, CPU about
+97% busy from other sessions:
+
+```
+node tools/build.mjs                                       # Built Riff City 1.8.0+8f109a8f: page 664 KB
+node --test "tests/unit/*.test.mjs"                        # tests 79, pass 79, fail 0
+node --test --test-concurrency=1 "tests/e2e/*.test.mjs"    # tests 80, pass 80, fail 0 (about 22 min under load)
+```
+
+Added for the review fixes: with storage blocked, the song-import dialog does not promise a kept
+copy, and the import works for that visit. The earlier record below is for the first 1.8.0 build.
+
+First 1.8.0 build: run on 2026-11-21 against build `1.8.0+c9297170` on Jason's PC (Windows 11, Node 26.13.1,
 Playwright 1.65.1 headless Chromium), branch `claude/riff-city-1.8-polish`, other game sessions
 running at the same time (CPU about 83% busy).
 

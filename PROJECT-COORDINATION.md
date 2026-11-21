@@ -44,4 +44,5 @@ All three chats have the installed VG WORKFLOWv2. Source/hash checks during setu
 - Development moved from the cloud session to a local clone (RCv35/RCv36). Jason asked for the planned levels and features; GPT owner chat ranked them (RCv39).
 - Built: five 6/8 and 7/8 levels, four key levels, Studio song codes, printable teacher guide. Bell-pattern level held (needs a sourced transcription). Build `1.8.0+c9297170`.
 - Tests: unit 79/79; browser 77/79 on a busy PC, the two timing failures passed on rerun (15/15). No device, Safari, listening or human playtest.
+- Vibe independent review (RCv41/RCv42): two fixes applied (honest backup wording when storage is not writable; clearer 6/8-7/8 goal label); two findings checked and not bugs (steps are bar-relative; 39 was the 1.7.2 level count). Final build `1.8.0+8f109a8f`: unit 79/79, browser 80/80.
 - Committed locally on `claude/riff-city-1.8-polish`; not pushed, merged or published. Holds unchanged.

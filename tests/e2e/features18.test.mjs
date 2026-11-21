@@ -102,7 +102,8 @@ test('song codes: share one song into a fresh browser; a damaged code changes no
   await startMusic(b.page);
   await b.page.evaluate(() => { RC.app.state.progress.done.block = 5; RC.app.state.avatar.hair = 3; RC.app.saveNow(); RC.app.go('studio'); });
   await b.page.click('#tab-share');
-  const saved = await b.page.evaluate(() => localStorage.getItem('riffcity.save.v2'));
+  // Opening the Studio fills an empty Pattern B and saves; take the snapshot after that save.
+  const saved = await b.page.evaluate(() => { RC.app.saveNow(); return localStorage.getItem('riffcity.save.v2'); });
   await b.page.fill('#song-code-in', 'RIFFSONG1:' + code.slice(10, 60));
   await b.page.click('button:has-text("Open this song")');
   await b.page.waitForSelector('.toast');
@@ -126,6 +127,24 @@ test('song codes: share one song into a fresh browser; a damaged code changes no
   assert.equal(await b.page.evaluate(() => RC.store.hasBackup()), true, 'previous save kept');
   assert.deepEqual(a.errors.concat(b.errors), []);
   await b.ctx.close();
+});
+
+test('song codes with storage blocked: the dialog does not promise a backup it cannot make (Vibe RCv42)', { timeout: 60000 }, async () => {
+  const { page, errors } = await open(browser, { storage: 'blocked' });
+  await startMusic(page);
+  const code = await page.evaluate(() => { RC.app.state.progress.done.block = 1; const c = RC.util.clone(RC.app.state.comp); c.bpm = 101; RC.app.go('studio'); return RC.store.exportSong(c, ''); });
+  await page.click('#tab-share');
+  await page.fill('#song-code-in', code);
+  await page.click('button:has-text("Open this song")');
+  await page.waitForSelector('.dialog');
+  const text = await page.textContent('.dialog');
+  assert.match(text, /no copy can be kept/);
+  assert.doesNotMatch(text, /a copy of your current save is kept first/);
+  await page.click('.dialog-actions button:has-text("Put it in my Studio")');
+  await page.waitForFunction(() => !document.querySelector('.dialog'));
+  assert.equal(await page.evaluate(() => RC.app.state.comp.bpm), 101, 'works for this visit');
+  assert.deepEqual(errors, []);
+  await page.context().close();
 });
 
 test('teacher guide: opens from About, prints only the guide, and holds no player data', { timeout: 60000 }, async () => {

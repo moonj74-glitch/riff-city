@@ -143,7 +143,7 @@
     const hats = allPulses(n).filter((i) => !on(p.hat, i));
     return [
       item('starts', 'Kick on ' + list(g.map(pulse)), !missing.length, 'Add a kick on ' + list(missing.map(pulse)) + '.'),
-      item('only', 'No kick inside a group', !extra.length, 'Take the kick off ' + list(extra.map(pulse)) + '.'),
+      item('only', 'Kick only where each group starts', !extra.length, 'Take the kick off ' + list(extra.map(pulse)) + '.'),
       item('hats', 'Hi-hat on every pulse', !hats.length, 'Add a hi-hat on ' + list(hats.map(pulse)) + '.'),
     ];
   };
