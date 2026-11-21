@@ -76,7 +76,14 @@
     let focusRow = 0;
     let focusStep = 0;
     const cells = {};
+    // Optional unequal beat groups counted in pulses, e.g. [3, 3] for 6/8 or [2, 2, 3] for 7/8 (1.8).
+    const starts = o.groups ? o.groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1) : null;
+    const isStart = (i) => (starts ? starts.includes(i) : i % perBeat === 0);
+    const gapAt = (i, from) => i !== from && (starts ? starts.includes(i) : (i - from) % perBeat === 0);
+    const cellName = (i) => (starts ? 'pulse ' + (i + 1) + (isStart(i) ? ', start of group ' + (starts.indexOf(i) + 1) : '')
+      : 'beat ' + (Math.floor(i / perBeat) + 1) + (i % perBeat === 0 ? '' : ' ' + counts(i)));
     const counts = o.counts || ((i) => {
+      if (starts) return String(i + 1);
       const beat = Math.floor(i / perBeat) + 1;
       const sub = i % perBeat;
       if (sub === 0) return String(beat);
@@ -94,14 +101,14 @@
         const block = h('div.sg-block', { style: { '--cols': String(to - from) } });
         block.appendChild(h('div.sg-label.sg-count-label', { 'aria-hidden': 'true' }, L === 0 ? 'Count' : ''));
         for (let i = from; i < to; i++) {
-          block.appendChild(h('div.sg-count' + (i % perBeat === 0 ? '.beat' : '') + ((i - from) % perBeat === 0 && i !== from ? '.gap' : ''), { 'aria-hidden': 'true', dataset: { step: String(i) } }, counts(i)));
+          block.appendChild(h('div.sg-count' + (isStart(i) ? '.beat' : '') + (gapAt(i, from) ? '.gap' : ''), { 'aria-hidden': 'true', dataset: { step: String(i) } }, counts(i)));
         }
         o.rows.forEach((row, r) => {
           block.appendChild(h('div.sg-label', { style: { '--c': row.color } }, h('span.swatch'), row.label));
           for (let i = from; i < to; i++) {
             const on = Boolean(o.get()[row.key][i]);
-            const name = row.label + ', ' + (i % perBeat === 0 ? 'beat ' + (Math.floor(i / perBeat) + 1) : 'beat ' + (Math.floor(i / perBeat) + 1) + ' ' + counts(i));
-            const c = h('button.cell' + (i % perBeat === 0 ? '.beat' : '') + ((i - from) % perBeat === 0 && i !== from ? '.gap' : '') + (row.locked ? '.locked' : ''), {
+            const name = row.label + ', ' + cellName(i);
+            const c = h('button.cell' + (isStart(i) ? '.beat' : '') + (gapAt(i, from) ? '.gap' : '') + (row.locked ? '.locked' : ''), {
               type: 'button',
               style: { '--c': row.color },
               'aria-pressed': on ? 'true' : 'false',

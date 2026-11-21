@@ -391,6 +391,7 @@
     { id: 'sounds', label: 'Sounds', need: 'studio' },
     { id: 'song', label: 'Song', need: 'studio' },
     { id: 'practice', label: 'Practice', need: 'block' },
+    { id: 'share', label: 'Share', need: 'block' },
   ];
   let studioTab = 'beats';
   function showStudio() {
@@ -484,7 +485,59 @@
       const items = RC.req.song(c.song);
       panel.append(h('div.rig', h('div.rig-head', h('span.rig-name', 'THE RIG'), h('span.rig-sub', 'Song arranger')), sb.el),
         h('p.small.muted', RC.req.allMet(items) ? 'Your song keeps the shape from Studio Time.' : 'Free creation: your song does not have to follow the Studio Time rules here. The festival soundcheck asks for them again if you replay it.'));
+    } else if (studioTab === 'share') {
+      panel.append(sharePanel());
     }
+  }
+
+  // ---------- Song codes (1.8): share one song as text; nothing is sent anywhere ----------
+  const songSource = (comp) => (comp.song ? S.song(() => comp, { ending: true }) : S.arrangement(() => comp, () => comp.arrangement));
+  function songSummary(c) {
+    return h('dl.preview-list',
+      h('dt', 'Tempo'), h('dd', c.bpm + ' BPM'),
+      h('dt', 'Beat arrangement'), h('dd', c.arrangement.join(' · ')),
+      h('dt', 'Chords'), h('dd', c.progression.join(' · ')),
+      h('dt', 'Melody'), h('dd', RC.theory.melodyNotes(c.melody.response).length + ' notes in the answer phrase'),
+      h('dt', 'Song'), h('dd', c.song ? c.song.map((s) => M.SECTION_LABEL[s.type]).join(' · ') : 'Not arranged yet (plays the beat arrangement)'));
+  }
+  function sharePanel() {
+    const titleIn = h('input', { type: 'text', id: 'song-title', maxlength: '40', autocomplete: 'off', placeholder: 'My song' });
+    const out = h('textarea', { id: 'song-code-out', rows: '3', readonly: true, 'aria-label': 'Your song code' });
+    const copyBtn = h('button.btn.small', { type: 'button', onclick: () => {
+      out.value = store.exportSong(app.state.comp, titleIn.value.trim());
+      const done = () => RC.ui.toast('Song code copied. Send it to a friend however you like.');
+      try { navigator.clipboard.writeText(out.value).then(done, () => { out.select(); RC.ui.toast('Select the code and copy it.'); }); } catch (e) { out.select(); }
+    } }, 'Copy my song code');
+    const inBox = h('textarea', { id: 'song-code-in', rows: '3', 'aria-label': 'Paste a friend\'s song code', placeholder: 'Paste a song code (it starts with ' + store.SONG_PREFIX + ')' });
+    const openBtn = h('button.btn.small', { type: 'button', onclick: () => openSong(inBox.value) }, 'Open this song');
+    return h('div.share-panel',
+      h('div.rig', h('div.rig-head', h('span.rig-name', 'SHARE'), h('span.rig-sub', 'Send your song as a code')),
+        h('p.small', 'A song code holds your Studio music only: beats, chords, bass, melody, sounds and song plan. It never includes your progress, your look or your name, unless you type one in the title.'),
+        h('div.row-gap', h('label.small', { for: 'song-title' }, 'Song title (optional):'), titleIn), h('div.row-gap', copyBtn), out),
+      h('div.rig', h('div.rig-head', h('span.rig-name', 'LISTEN'), h('span.rig-sub', 'Open a friend\'s song')),
+        h('p.small', 'Paste a song code to listen first. Nothing changes unless you choose to put it in your Studio.'),
+        inBox, h('div.row-gap', openBtn)));
+  }
+  function openSong(text) {
+    let res;
+    try { res = store.importSong(text); } catch (e) { RC.ui.toast(e.message, 'warn'); return; }
+    const src = songSource(res.comp);
+    const play = ed.playButton(() => src, { label: 'Play this song' });
+    RC.ui.confirm({
+      title: res.title ? 'Song: ' + res.title : 'A friend\'s song', yes: 'Put it in my Studio', danger: true,
+      body: h('div', h('div.row-gap', play), songSummary(res.comp),
+        res.fixed ? h('p.small.muted', 'Some parts of this code were not recognized and use the starting values instead.') : null,
+        h('p.small', 'Putting it in your Studio replaces your current Studio music. Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first (Settings > Restore previous save).')),
+    }).then((ok) => {
+      if (play._dispose) play._dispose();
+      tr.stop();
+      if (!ok) return;
+      if (store.canWrite() && !store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
+      app.state.comp = res.comp;
+      const saved = store.save(app.state);
+      RC.ui.toast(saved ? 'The song is now in your Studio.' : 'The song is in your Studio, but it is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
+      app.go('studio');
+    });
   }
 
   // ---------- Settings, saving, about, glossary ----------
@@ -655,6 +708,7 @@
       h('p', 'Each mission takes roughly 10 to 20 minutes (estimates, not yet timed with players). Players can stop at any point; progress saves on this device.'),
       h('ul.teacher', RC.missions.list.map((m) => h('li', h('strong', m.title + ': '), m.summary))),
       h('p', 'Requirements check one musical feature at a time and accept many different answers. Every listening question has a visual hint, and no step needs split-second timing. The optional tap-along practice in Mission 1 and the Studio is the only timed activity. Crate Lane\'s two history cases teach checking claims against evidence; the Riff Arcade adds short practice levels.'),
+      h('div.row-gap', h('button.btn', { type: 'button', onclick: showGuide }, 'Open the printable teacher guide')),
       h('h3', 'Keyboard'),
       h('p', 'P plays or stops the main music on screen. Arrow keys move around a grid and Space or Enter toggles a square. On the keyboard screens, the keys A to L play notes. On Crate Lane, arrow keys or W A S D walk and E or Enter looks or talks. Escape closes a window.'),
       h('h3', 'Play it like an app'),
@@ -666,6 +720,53 @@
       h('p.small.muted', 'Build ' + RC.BUILD + '.')) });
   }
   app.showAbout = showAbout;
+
+  // Teacher and parent guide (1.8): built from the game's own data, printable, and free of player data.
+  function showGuide() {
+    const A = RC.arcade;
+    const NEW18 = ['two-big-beats', 'twos-or-threes', 'six-eight-groove', 'two-two-three', 'seven-eight-groove', 'build-g', 'build-d', 'build-am', 'find-home'];
+    const body = h('div.guide',
+      h('p', 'Riff City ' + RC.VERSION + ' is a browser music game for beginners, about ages 12 to 15. Players build beats, melodies, chords, bass lines and a whole song, then hear the neighborhood play it back. Music history is woven in, with sources listed in About. Each mission takes roughly 10 to 20 minutes (an estimate, not yet timed with players).'),
+      h('h3', 'The six missions'),
+      h('ol', RC.missions.list.map((m) => h('li', h('strong', m.title + '. '), m.summary, m.steps ? h('br') : null,
+        m.steps ? h('small', 'Steps: ' + m.steps.map((s) => s.title).join(' · ')) : null))),
+      h('h3', 'Riff Arcade: short practice levels'),
+      h('p.small', 'Each cabinet opens when its mission is finished; a few levels are free from the start. 🎧 marks listening levels: each also has a picture hint, so it can be cleared with the sound off. ★ marks levels new in 1.8.'),
+      h('ul', A.CABINETS.map((c) => h('li', h('strong', c.title + ' '), h('small', '(after ' + RC.missions.byId[c.unlock].title + '): '),
+        A.LEVELS.filter((l) => l.cab === c.id).map((l) => l.title + (l.ear ? ' 🎧' : '') + (NEW18.includes(l.id) ? ' ★' : '')).join(', ')))),
+      h('h3', 'Crate Lane: history detective work'),
+      h('p', 'Two cases, "The Song That Came Back" ("Blue Moon of Kentucky") and "Counting in Five" (the Dave Brubeck Quartet\'s "Take Five"). Players collect evidence cards, put dates in order, choose an explanation the evidence supports and build a shop-window display. Wrong explanations are allowed to be tried; the game points back to the evidence.'),
+      h('h3', 'Ways in for every player'),
+      h('ul',
+        h('li', 'No step needs quick timing. The tap-along practice is optional and has timing help on by default.'),
+        h('li', 'Every listening question has a picture hint. Clearing a level "by ear" (sound on, no hints) is recorded separately and is never required.'),
+        h('li', 'Settings: note names on keys and staffs, sound captions in the scene pictures, reduce motion, volume and mute.'),
+        h('li', 'Keyboard: arrow keys move around grids, Space or Enter toggles a square, P plays or stops the music, and Escape closes a window. On Crate Lane, arrow keys or W A S D walk and E talks.'),
+        h('li', 'Answers are checked one musical idea at a time and many different answers pass.')),
+      h('h3', 'Things to talk about'),
+      h('ul',
+        h('li', 'After Block Party: why might a dancer want the "break" of a record to last longer? What did the early DJs do about it?'),
+        h('li', 'After Rooftop Reply: how is a musical call and response like a conversation? Can you answer without copying?'),
+        h('li', 'After Bass and Harmony: what changes when the bass plays the root, and what changes when it moves?'),
+        h('li', 'After Rhythm Junction and the new meter levels: 3/4 and 6/8 both have six eighth notes in a bar. How do they feel different? Where do you feel the strong beats in 2 + 2 + 3?'),
+        h('li', 'After the new key levels: what makes a chord sound like "home"? Is it the same note in every key?'),
+        h('li', 'After Crate Lane: which claims had the strongest evidence? Where did the sources disagree, and how did the game say so?')),
+      h('h3', 'Saving, backups and sharing'),
+      h('ul',
+        h('li', 'Progress saves automatically in this browser on this device only. There are no accounts and nothing is sent anywhere.'),
+        h('li', 'Settings can make a backup file or a save code to move progress to another browser. Restoring always shows a preview first and keeps a copy of the current save.'),
+        h('li', 'Studio > Share makes a song code that holds only the Studio music (no progress, look or name unless a title is typed). Opening a friend\'s code plays it first; it replaces the Studio music only if the player chooses, and a copy of the current save is kept.'),
+        h('li', 'Over https, Riff City can be added to a home screen and played offline. On iPhone and iPad the home-screen app keeps its own saves.')),
+      h('p.small.muted', 'Printed from Riff City ' + RC.VERSION + ' (build ' + RC.BUILD + '). This guide contains no player information.'));
+    const print = h('button.btn.primary', { type: 'button', onclick: () => {
+      document.body.classList.add('print-guide');
+      const off = () => { document.body.classList.remove('print-guide'); window.removeEventListener('afterprint', off); };
+      window.addEventListener('afterprint', off);
+      window.print();
+    } }, 'Print this guide');
+    RC.ui.dialog({ title: 'Teacher and parent guide', wide: true, body: h('div', h('div.row-gap.no-print', print), body) });
+  }
+  app.showGuide = showGuide;
 
   // ---------- Keyboard shortcut: P plays or stops the main music on screen ----------
   document.addEventListener('keydown', (e) => {

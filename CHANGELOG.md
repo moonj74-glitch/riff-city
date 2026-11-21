@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.8.0 — 2026-11-21 (planned features, built on Jason's computer; not published)
+
+Built on 1.7.2 (build `1.7.2+c07539ce`). Scope ranked by the GPT owner chat (RCv39) after Jason
+asked for the planned levels and features. Save format unchanged (schema 5): new level ids use
+the arcade's existing store, and older versions keep them untouched. Holds unchanged.
+
+- **Meter Mixer, 5 new levels (6/8 and 7/8)**: "Two Big Beats" (6/8 as two groups of three),
+  "Twos or Threes?" (3/4 versus 6/8: both have six eighth notes, grouped differently; listening
+  level with a picture hint), "Your 6/8 Groove", "Two, Two, Three" (one 7/8 grouping, 2 + 2 + 3,
+  labelled as one of several) and "Your 7/8 Groove". Grids now carry explicit group metadata,
+  so counts, bold group starts, screen-reader names ("pulse 5, start of group 3"), the playable
+  example and the answer checks all use the same groups.
+- **Chord Lab, 4 new levels in other keys**: "Home in G" (G major), "Sharp Thinking" (D major, the
+  first chord with a black key, F♯), "Home in A Minor" and "Which One Ends at Home?" (G major,
+  F major, A minor and C major; listening level with a picture hint). The Studio's chord
+  palette stays in C; D major exists only for these levels.
+- **Song codes (Studio > Share)**: copy one song as a `RIFFSONG1:` code and open a friend's code.
+  A song code holds only the Studio music (no progress, look or name unless a title is typed).
+  Opening one plays it first; "Put it in my Studio" replaces only the Studio music, after the
+  current save is copied to the previous-save slot. Every field is validated with the save
+  repair rules; damaged, oversized, newer or non-song codes change nothing. Titles are text.
+- **Printable teacher and parent guide** (About > "Open the printable teacher guide"): missions
+  and their steps, every arcade cabinet and level (new ones starred), Crate Lane, ways in for
+  every player, discussion prompts and how saving and sharing actually work. Built from the
+  game's own data; prints only the guide; contains no player data.
+- **Neon shades** stay unlocked at 39 cleared levels (every level before 1.8), so adding levels
+  never re-locks shades a player already earned.
+- Held, not built: a bell-pattern (Ewe gankogui) level. GPT's review asked for a precise,
+  attributed transcription and context first; a generic 12-pulse grid is not enough.
+
 ## 1.7.2 — 2026-11-15 (one more phone fix; not published)
 
 - **Arcade levels on phones**: the goal checklist now comes before the work (it was about 1,000 px

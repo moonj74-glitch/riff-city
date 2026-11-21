@@ -1,3 +1,33 @@
+# Riff City v1.8.0 — testing record
+
+Run on 2026-11-21 against build `1.8.0+c9297170` on Jason's PC (Windows 11, Node 26.13.1,
+Playwright 1.65.1 headless Chromium), branch `claude/riff-city-1.8-polish`, other game sessions
+running at the same time (CPU about 83% busy).
+
+```
+node tools/build.mjs                                       # Built Riff City 1.8.0+c9297170: page 664 KB
+node --test "tests/unit/*.test.mjs"                        # tests 79, pass 79, fail 0
+node --test --test-concurrency=1 "tests/e2e/*.test.mjs"    # tests 79, pass 77, fail 2
+node --test --test-concurrency=1 "tests/e2e/audio.test.mjs" "tests/e2e/robustness.test.mjs"   # rerun: tests 15, pass 15, fail 0
+```
+
+The two full-run failures were real-time timing checks ("live scheduling ... exact spacing": one
+gap of 0.35 s; "transport ... no step was scheduled late": 1 late step). 1.8 does not change the
+transport or audio code, and both passed when rerun; read them as load on a shared PC, not as
+passes on that first run.
+
+New in `tests/e2e/features18.test.mjs` (5): the 7/8 grid shows 1* 2 3* 4 5* 6 7, playback
+schedules seven steps per bar and loops, and the level clears by keyboard; 6/8 at 375x667 has no
+sideways scrolling and "Twos or Threes?" clears with sound off from the pictures (not counted as
+by ear); D major rejects F natural and accepts F♯; a song code moves one song into a fresh
+browser intact after reload (progress, look untouched, previous save kept), a damaged code
+changes nothing and an HTML title shows as text; the teacher guide prints alone (print media)
+with no player data. Unit tests (5 new): meter checks, the 3/4-6/8 pool, key levels and home
+quiz, neon shades at 39, song code round trip and rejection. Not covered: real devices, Safari,
+listening, a paper print, fun.
+
+---
+
 # Riff City v1.7.2 — testing record
 
 Run on 2026-11-15 against build `1.7.2+c07539ce` (Linux container, Node 22, headless Chromium),

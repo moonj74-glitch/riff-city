@@ -11,7 +11,7 @@ const pat = (rows, len) => A.pattern(rows, len);
 const failing = (items) => plain(items.filter((x) => !x.met).map((x) => x.id));
 
 test('every level is well formed and no level starts already solved', () => {
-  assert.equal(A.LEVELS.length, 39);
+  assert.equal(A.LEVELS.length, 48);
   const ids = new Set();
   A.LEVELS.forEach((lv) => {
     assert.ok(!ids.has(lv.id), 'unique id ' + lv.id); ids.add(lv.id);
@@ -299,4 +299,66 @@ test('"How Many Beats?" groups are 2 to 5 beats and every count is one of the ch
   const beats = cb.quiz.map((q) => A.rhythmBeats(q.tokens));
   assert.ok(beats.some((b) => b !== 4), 'not every group is a 4/4 bar');
   cb.quiz.forEach((q) => assert.ok(cb.options.some(([id]) => id === q.answer)));
+});
+
+// ---------- 1.8 ----------
+test('1.8 meters: 6/8 and 7/8 grids count pulses in their groups', () => {
+  const six = A.byId['two-big-beats'];
+  assert.deepEqual(plain([six.steps, six.perBeat, six.groups, six.meter]), [6, 2, [3, 3], '6/8']);
+  assert.ok(allMet(six.check(pat({ kick: [0, 3], hat: [0, 1, 2, 3, 4, 5] }, 6))));
+  assert.ok(allMet(six.check(pat({ kick: [0, 3], hat: [0, 1, 2, 3, 4, 5], clap: [3] }, 6))), 'extra clap is fine');
+  const miss6 = six.check(pat({ kick: [0, 2], hat: [0, 1, 2, 3, 4] }, 6));
+  assert.deepEqual(failing(miss6), ['starts', 'only', 'hats']);
+  assert.match(miss6[0].hint, /pulse 4/);
+  assert.match(miss6[1].hint, /pulse 3/);
+  assert.match(miss6[2].hint, /pulse 6/);
+
+  const seven = A.byId['two-two-three'];
+  assert.deepEqual(plain([seven.steps, seven.groups, seven.meter]), [7, [2, 2, 3], '7/8']);
+  assert.equal(seven.groups.reduce((a, b) => a + b), seven.steps, 'groups fill the bar');
+  assert.ok(allMet(seven.check(pat({ kick: [0, 2, 4], hat: [0, 1, 2, 3, 4, 5, 6] }, 7))));
+  assert.deepEqual(failing(seven.check(pat({ kick: [0, 3, 4], hat: [0, 1, 2, 3, 4, 5, 6] }, 7))), ['starts', 'only'], 'kick on 3+4+... grouping is wrong here');
+
+  const g6 = A.byId['six-eight-groove'];
+  assert.ok(allMet(g6.check(pat({ kick: [0], snare: [3], hat: [0, 3] }, 6))));
+  assert.ok(allMet(g6.check(pat({ kick: [0, 5], clap: [3, 4] }, 6))), 'any two extra sounds');
+  assert.deepEqual(failing(g6.check(pat({ kick: [0], snare: [3], hat: [1] }, 6))), ['more']);
+  assert.deepEqual(failing(g6.check(pat({ kick: [0], snare: [2], hat: [1, 4] }, 6))), ['four']);
+
+  const g7 = A.byId['seven-eight-groove'];
+  assert.ok(allMet(g7.check(pat({ kick: [0, 2], clap: [4], hat: [6] }, 7))));
+  assert.deepEqual(failing(g7.check(pat({ kick: [2], clap: [4], hat: [6, 1] }, 7))), ['one']);
+});
+
+test('1.8 "Twos or Threes?": every question is 3/4 or 6/8 and the pool is balanced', () => {
+  const lv = A.byId['twos-or-threes'];
+  const metres = lv.quiz.map((q) => A.answer(lv, q));
+  assert.ok(metres.every((m) => m === '3/4' || m === '6/8'));
+  assert.equal(metres.filter((m) => m === '6/8').length, metres.length / 2);
+});
+
+test('1.8 keys: G, D and A minor triads; D needs F sharp; home quiz ends on the named key', () => {
+  const T = RC.theory;
+  assert.ok(allMet(A.byId['build-g'].check([55, 59, 62])));
+  assert.ok(allMet(A.byId['build-g'].check([59, 62, 67])), 'any inversion or octave');
+  const d = A.byId['build-d'];
+  assert.ok(allMet(d.check([50, 54, 57])));
+  const natural = d.check([50, 53, 57]);
+  assert.deepEqual(failing(natural), ['spell']);
+  assert.match(natural[1].hint, /Missing: F#.*Not in this chord: F/);
+  assert.ok(allMet(A.byId['build-am'].check([57, 60, 64])));
+  assert.equal(T.identifyTriad([50, 54, 57]), 'D');
+  assert.ok(!T.CHORD_ORDER.includes('D'), 'the Rig stays in C');
+  const hq = A.byId['find-home'];
+  hq.quiz.forEach((q) => {
+    const end = { a: q.a[3], b: q.b[3] };
+    assert.equal(end[q.answer], q.home, q.id + ' answer ends on home');
+    assert.notEqual(end[q.answer === 'a' ? 'b' : 'a'], q.home, q.id + ' other version does not');
+    [...q.a, ...q.b].forEach((c) => assert.ok(T.CHORDS[c], q.id + ' knows ' + c));
+  });
+});
+
+test('1.8: neon shades stay at the 39 levels that existed before, so new levels never re-lock them', () => {
+  assert.equal(A.REWARDS[A.REWARDS.length - 1].at, 39);
+  assert.equal(RC.ui ? RC.ui.ACCESSORIES.find((a) => a.id === 'neon-shades').unlockArcade : 39, 39);
 });

@@ -336,7 +336,9 @@
         const perBeat = lv.perBeat || 4;
         const pat = lv.start();
         getValue = () => pat;
-        const sub = lv.copy ? 'Your beat' : steps === 12 ? 'Drum grid · one bar of 3/4' : steps === 8 ? 'Drum grid · 4/4 in eighth notes' : 'Drum grid · one bar of 4/4';
+        const sub = lv.copy ? 'Your beat' : lv.groups ? 'Drum grid · one bar of ' + lv.meter + ', pulses grouped ' + lv.groups.join(' + ')
+          : steps === 12 ? 'Drum grid · one bar of 3/4' : steps === 8 ? 'Drum grid · 4/4 in eighth notes' : 'Drum grid · one bar of 4/4';
+        if (lv.example) work.appendChild(examplePanel(lv));
         if (lv.notation) {
           const lab = h('div.notation-box');
           const draw = (labels) => { clear(lab); lab.appendChild(rhythmSvg(lv.notation, { width: 420, labels, aria: 'One bar of rhythm notation to read' })); };
@@ -349,7 +351,7 @@
           } }, 'Show me the beat counts');
           work.appendChild(h('div.notation-panel', h('p.small.muted', 'Read this bar:'), lab, tb));
         }
-        work.appendChild(drumRig(pat, steps, perBeat, lv.rows, sub));
+        work.appendChild(drumRig(pat, steps, perBeat, lv.rows, sub, lv.groups, lv.meter));
         if (lv.copy) work.appendChild(copyPanel(lv.copy));
       },
       melody() { melodyRig(); },
@@ -404,11 +406,11 @@
       quiz() { quiz(); },
     };
 
-    function drumRig(pat, steps, perBeat, rowKeys, sub) {
-      const bar = { steps, perBeat, beats: steps / perBeat, meter: steps === 12 ? '3/4' : '4/4', meta: {} };
+    function drumRig(pat, steps, perBeat, rowKeys, sub, groups, meter) {
+      const bar = { steps, perBeat, beats: groups ? groups.length : steps / perBeat, meter: meter || (steps === 12 ? '3/4' : '4/4'), meta: {} };
       const src = { name: 'arcade', bpm: () => sb.bpm, length: () => 1, bar: () => bar, events: (b, s) => S.drumEvents(pat, s) };
       const hist = ed.History(() => pat, (v) => { Object.keys(v).forEach((k) => { pat[k] = v[k]; }); grid.sync(); evaluate(); }, () => undo.sync());
-      const grid = ed.StepGrid({ label: 'Drum grid', steps, perBeat, rows: rowsFor(rowKeys), get: () => pat, history: hist,
+      const grid = ed.StepGrid({ label: 'Drum grid', steps, perBeat, groups, rows: rowsFor(rowKeys), get: () => pat, history: hist,
         preview: (key) => RC.audio.preview({ kind: 'drum', voice: key, vel: 0.9 }), isMine: (it) => it.src === src,
         onChange: () => { evaluate(); undo.sync(); } });
       const undo = ed.undoBar(hist, () => { grid.sync(); evaluate(); });
@@ -420,6 +422,25 @@
     function dotRow(label, hits, steps, perBeat) {
       return h('div.dotrow', h('span.dotrow-label', label), h('div.dotline', { role: 'img', 'aria-label': label + ': hits on ' + (hits.length ? hits.map((i) => (Math.floor(i / perBeat) + 1) + (i % perBeat ? [' ', ' e', ' and', ' a'][i % perBeat] : '')).join(', ') : 'nothing') },
         range(steps).map((i) => h('span' + (hits.includes(i) ? '.on' : '') + (i % perBeat === 0 ? '.beat' : '')))));
+    }
+
+    // 1.8: an example bar for grouped meters, shown and playable from the start (it is teaching, not a hint).
+    function groupSource(rows, steps, groups, meter, bpm) {
+      const p = A.pattern(rows, steps);
+      const starts = groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1);
+      return { name: 'example', bpm: bpm || (() => sb.bpm), length: () => 2, bar: () => ({ steps, perBeat: 2, beats: groups.length, meter, meta: {} }),
+        events: (b, s) => S.drumEvents(p, s).map((e) => (s === 0 ? Object.assign({}, e, { vel: Math.min(1.2, (e.vel || 1) * 1.25) }) : starts.includes(s) ? e : Object.assign({}, e, { vel: (e.vel || 1) * 0.7 }))) };
+    }
+    function groupDots(rows, steps, groups) {
+      const starts = groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1);
+      return h('div.group-dots', { role: 'img', 'aria-label': steps + ' pulses grouped ' + groups.join(' + ') + '. Big dots start each group.' },
+        groups.map((n, g) => h('span.gd-group', range(n).map((k) => h('i' + (k === 0 ? '.strong' : '') + (rows.kick && rows.kick.includes(starts[g] + k) ? '.kick' : ''), String(starts[g] + k + 1))))));
+    }
+    function examplePanel(l) {
+      const play = ed.playButton(() => groupSource(l.example, l.steps, l.groups, l.meter), { label: 'Play the example' });
+      own(play._dispose);
+      return h('div.copy-panel', h('p.small.muted', 'Example: one bar of ' + l.meter + ', grouped ' + l.groups.join(' + ') + '. Each box is a group; the big dot starts it.'),
+        groupDots(l.example, l.steps, l.groups), h('div.row-gap', play));
     }
 
     function copyPanel(target) {
@@ -581,6 +602,24 @@
     const QUIZ = {
       meter: (q) => ({ prompt: q.prompt, play: [{ label: 'Play the beat', fn: () => playOnce(meterSource(q)) }], assist: () => meterHint(q),
         explain: (x, ok) => (ok ? 'Yes: it counts in ' + (q.meter === 3 ? 'threes: 1 2 3, 1 2 3.' : 'fours: 1 2 3 4, 1 2 3 4.') : 'Not quite. Find the strong beat and count to the next one.') }),
+      homeq: (q) => {
+        const prog = (chords) => ({ name: 'quiz', bpm: () => 100, length: () => chords.length, bar: (i) => ({ steps: 4, perBeat: 1, beats: 4, meter: '4/4', meta: { barIndex: i } }),
+          events: (b, s) => (s === 0 ? [{ kind: 'chord', inst: 'pad', midis: S.voiceChord(chords[b]), len: 4, vel: 0.9 }, { kind: 'note', inst: 'bass', midi: T.chordRoot(chords[b], 2), len: 4, vel: 0.8 }]
+            : [{ kind: 'drum', voice: 'hat', vel: 0.3 }]) });
+        const row = (k) => h('div.home-row', h('b', k.toUpperCase()), q[k].map((c, i) => h('span.home-chip' + (c === q.home ? '.home' : '') + (i === 3 ? '.last' : ''), c)));
+        return { prompt: 'Key: ' + q.key + '. Which version ends at home?', play: [{ label: 'Play A', fn: () => playOnce(prog(q.a)) }, { label: 'Play B', fn: () => playOnce(prog(q.b)) }],
+          assist: () => h('div.home-hint', { role: 'img', 'aria-label': 'Home in ' + q.key + ' is ' + T.CHORDS[q.home].label + '. A: ' + q.a.join(', ') + '. B: ' + q.b.join(', ') + '.' },
+            h('p.small', 'The home chord of ' + q.key + ' is ', h('b', q.home), '. Highlighted chords are home; look at the last one.'), row('a'), row('b')),
+          explain: (x, ok) => (ok ? 'Yes! It ends on ' + T.CHORDS[q.home].label + ', the home chord of ' + q.key + '.' : 'Not quite. Listen to the very last chord: does it sound finished?') };
+      },
+      sixes: (q) => {
+        const groups = q.meter === '6/8' ? [3, 3] : [2, 2, 2];
+        const rows = q.meter === '6/8' ? { kick: [0], snare: [3], hat: [0, 1, 2, 3, 4, 5] } : { kick: [0], snare: [2, 4], hat: [0, 1, 2, 3, 4, 5] };
+        return { prompt: 'Six eighth notes per bar. Are they grouped in twos (3/4) or in threes (6/8)?',
+          play: [{ label: 'Play the beat', fn: () => playOnce(groupSource(rows, 6, groups, q.meter, () => q.bpm)) }],
+          assist: () => h('div', groupDots(rows, 6, groups), h('p.small', q.meter === '6/8' ? 'Two groups of three.' : 'Three groups of two.')),
+          explain: (x, ok) => (ok ? 'Yes: ' + (q.meter === '6/8' ? 'two big beats, ONE two three FOUR five six.' : 'three beats, ONE two THREE four FIVE six.') : 'Not quite. Listen for the strong sounds and count the pulses between them.') };
+      },
       sound: (q) => ({ prompt: 'Which sound is this?', play: [{ label: 'Play the sound', fn: () => RC.audio.resume().then(() => RC.audio.preview(Object.assign({ vel: 1, len: q.play.inst === 'horn' ? 4 : 2 }, q.play), 0.6)) }],
         assist: () => soundHint(q), explain: (x, ok) => (ok ? 'Yes! ' + SOUND_WORDS[q.answer] : 'Not quite. Listen to how it starts, how long it lasts and how bright it is.') }),
       mix: (q) => ({ prompt: q.prompt, play: [{ label: 'Play A', fn: () => playOnce(mixSource(q, 'a')) }, { label: 'Play B', fn: () => playOnce(mixSource(q, 'b')) }],

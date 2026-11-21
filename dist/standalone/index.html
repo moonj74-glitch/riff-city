@@ -785,6 +785,15 @@ button.pr-count { cursor: pointer; }
 .meter-hint i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); display: inline-block; }
 .meter-hint i.strong { width: 24px; height: 24px; background: var(--pink); border: 2px solid var(--ink); }
 .meter-hint small { flex-basis: 100%; }
+.group-dots { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.group-dots .gd-group { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); }
+.group-dots i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); font-weight: 700; font-size: 11px; line-height: 1; font-style: normal; color: var(--ink); }
+.group-dots i.strong { width: 30px; height: 30px; font-size: 13px; }
+.group-dots i.kick { background: var(--pink); }
+.home-hint .home-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.home-hint .home-chip { min-width: 40px; padding: 4px 8px; text-align: center; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); font-weight: 700; }
+.home-hint .home-chip.home { background: var(--sun); color: #1B1838; }
+.home-hint .home-chip.last { outline: 3px dashed var(--ink); outline-offset: 2px; }
 .sound-hint { margin: 8px 0; color: var(--ink); }
 .sound-pic { width: min(100%, 320px); height: auto; display: block; }
 .mix-hint { display: flex; gap: 18px; align-items: flex-end; margin: 8px 0; }
@@ -968,6 +977,17 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* Teacher guide printing (1.8): only the guide dialog goes to paper. */
+@media print {
+  body.print-guide > *:not(.shade) { display: none !important; }
+  body.print-guide .shade { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+  body.print-guide .dialog { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; width: auto !important; max-width: none !important; background: #fff !important; color: #000 !important; }
+  body.print-guide .dialog * { color: #000 !important; background: transparent !important; }
+  body.print-guide .dialog-head button, body.print-guide .dialog-actions, body.print-guide .no-print { display: none !important; }
+  body.print-guide .dialog-body { overflow: visible !important; max-height: none !important; }
+  body.print-guide .guide h3 { break-after: avoid; }
+  body.print-guide .guide li { break-inside: avoid; }
+}
 </style>
 </head>
 <body>
@@ -982,8 +1002,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 (function (RC) {
   'use strict';
 
-  RC.VERSION = '1.7.2';
-  RC.BUILD = '1.7.2+c07539ce';
+  RC.VERSION = '1.8.0';
+  RC.BUILD = '1.8.0+c9297170';
 
   const util = {
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
@@ -1083,6 +1103,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     F: { root: 5, quality: 'major', label: 'F major' },
     G: { root: 7, quality: 'major', label: 'G major' },
     Am: { root: 9, quality: 'minor', label: 'A minor' },
+    // 1.8: for the key-of-G arcade levels only. Not in CHORD_ORDER, so the Rig and saves stay in C.
+    D: { root: 2, quality: 'major', label: 'D major' },
   };
   const QUALITY = { major: [0, 4, 7], minor: [0, 3, 7] };
   theory.CHORDS = CHORDS;
@@ -1879,6 +1901,40 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     { id: 'b9', tokens: ['h', 'q', 'e', 'e', 'q'], answer: '5' },
   ];
 
+  // 1.8: meters counted in eighth-note pulses, grouped unequally where the meter needs it.
+  const SIX = { steps: 6, perBeat: 2, groups: [3, 3], meter: '6/8' };
+  const SEVEN = { steps: 7, perBeat: 2, groups: [2, 2, 3], meter: '7/8' };
+  const pulse = (i) => 'pulse ' + (i + 1);
+  const allPulses = (n) => Array.from({ length: n }, (_, i) => i);
+  const hitCount = (p, n) => allPulses(n).reduce((t, i) => t + M.ALL_ROWS.filter((k) => on(p[k], i)).length, 0);
+  // Kick exactly on the group starts and a hi-hat on every pulse.
+  const groupCheck = (p, g, n) => {
+    const missing = g.filter((i) => !on(p.kick, i));
+    const extra = allPulses(n).filter((i) => on(p.kick, i) && !g.includes(i));
+    const hats = allPulses(n).filter((i) => !on(p.hat, i));
+    return [
+      item('starts', 'Kick on ' + list(g.map(pulse)), !missing.length, 'Add a kick on ' + list(missing.map(pulse)) + '.'),
+      item('only', 'No kick inside a group', !extra.length, 'Take the kick off ' + list(extra.map(pulse)) + '.'),
+      item('hats', 'Hi-hat on every pulse', !hats.length, 'Add a hi-hat on ' + list(hats.map(pulse)) + '.'),
+    ];
+  };
+  // Both bars have six eighth notes; 3/4 groups them 2+2+2, 6/8 groups them 3+3.
+  const SIXES_QUIZ = [
+    { id: 'x1', meter: '6/8', bpm: 96 }, { id: 'x2', meter: '3/4', bpm: 92 }, { id: 'x3', meter: '6/8', bpm: 120 },
+    { id: 'x4', meter: '3/4', bpm: 116 }, { id: 'x5', meter: '3/4', bpm: 84 }, { id: 'x6', meter: '6/8', bpm: 84 },
+    { id: 'x7', meter: '6/8', bpm: 108 }, { id: 'x8', meter: '3/4', bpm: 104 },
+  ];
+
+  // 1.8: home chords. Each key's home is the chord named after it; one version ends there.
+  const HOME_QUIZ = [
+    { id: 'k1', key: 'G major', home: 'G', a: ['G', 'C', 'D', 'G'], b: ['G', 'C', 'G', 'D'], answer: 'a' },
+    { id: 'k2', key: 'F major', home: 'F', a: ['F', 'Dm', 'F', 'C'], b: ['F', 'Dm', 'C', 'F'], answer: 'b' },
+    { id: 'k3', key: 'A minor', home: 'Am', a: ['Am', 'F', 'G', 'Am'], b: ['Am', 'Dm', 'Em', 'F'], answer: 'a' },
+    { id: 'k4', key: 'C major', home: 'C', a: ['C', 'Am', 'F', 'G'], b: ['C', 'F', 'G', 'C'], answer: 'b' },
+    { id: 'k5', key: 'G major', home: 'G', a: ['G', 'Em', 'C', 'D'], b: ['G', 'Em', 'D', 'G'], answer: 'b' },
+    { id: 'k6', key: 'A minor', home: 'Am', a: ['Am', 'Dm', 'Em', 'Am'], b: ['Am', 'G', 'F', 'Em'], answer: 'a' },
+  ];
+
   const COPY_PRO = { kick: [0, 3, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12], open: [14] };
   const SEQ_CALL = [60, 62, 64, 'r', 62, 64, 65, 'r'];
   const CONTOUR_QUIZ = [
@@ -2364,12 +2420,80 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       options: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']],
       answerOf: (q) => q.answer,
     },
+
+    // ---------------- Meter Mixer (1.8): 6/8 and 7/8 ----------------
+    Object.assign({
+      id: 'two-big-beats', cab: 'meter', kind: 'grid', title: 'Two Big Beats',
+      teach: 'A bar of 6/8 has six quick pulses in two groups of three: ONE two three, FOUR five six. Each group feels like one big beat, so 6/8 swings along in two. Play the example, then put a kick on the first pulse of each group (pulses 1 and 4) and a hi-hat on all six.',
+      example: { kick: [0, 3], hat: [0, 1, 2, 3, 4, 5] },
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 6),
+      check: (p) => groupCheck(p, [0, 3], 6),
+    }, SIX),
+    {
+      id: 'twos-or-threes', ear: true, cab: 'meter', kind: 'quiz', qtype: 'sixes', title: 'Twos or Threes?', quiz: SIXES_QUIZ,
+      teach: '3/4 and 6/8 both fill a bar with six eighth notes. 3/4 groups them in twos (three beats: 1-2, 3-4, 5-6). 6/8 groups them in threes (two big beats: 1-2-3, 4-5-6). Listen for where the strong sounds fall.',
+      options: [['3/4', '3/4 (three groups of two)'], ['6/8', '6/8 (two groups of three)']],
+      answerOf: (q) => q.meter,
+    },
+    Object.assign({
+      id: 'six-eight-groove', cab: 'meter', kind: 'grid', title: 'Your 6/8 Groove',
+      teach: 'Now make 6/8 your own. Keep a kick on pulse 1 and put a snare or clap on pulse 4, the second big beat. Then add at least two more sounds anywhere you like and listen to how it rolls.',
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 6),
+      check: (p) => [
+        item('one', 'Kick on pulse 1', on(p.kick, 0), 'Put a kick on pulse 1.'),
+        item('four', 'Snare or clap on pulse 4', back(p, 3), 'Add a snare or clap on pulse 4.'),
+        item('more', 'At least two more sounds', hitCount(p, 6) - (on(p.kick, 0) ? 1 : 0) - (back(p, 3) ? 1 : 0) >= 2, 'Add two more sounds anywhere in the bar.'),
+      ],
+    }, SIX),
+    Object.assign({
+      id: 'two-two-three', cab: 'meter', kind: 'grid', title: 'Two, Two, Three',
+      teach: 'This 7/8 example groups seven quick pulses as 2 + 2 + 3: ONE two, THREE four, FIVE six seven. (Other music in 7/8 groups them differently, such as 3 + 2 + 2.) Play the example, then put a kick on the first pulse of each group (pulses 1, 3 and 5) and a hi-hat on all seven.',
+      example: { kick: [0, 2, 4], hat: [0, 1, 2, 3, 4, 5, 6] },
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 7),
+      check: (p) => groupCheck(p, [0, 2, 4], 7),
+    }, SEVEN),
+    Object.assign({
+      id: 'seven-eight-groove', cab: 'meter', kind: 'grid', title: 'Your 7/8 Groove',
+      teach: 'Make a 7/8 groove of your own on the 2 + 2 + 3 groups. Keep a kick on pulse 1, mark the start of the long group (pulse 5) with a snare or clap, and add at least two more sounds anywhere you like.',
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 7),
+      check: (p) => [
+        item('one', 'Kick on pulse 1', on(p.kick, 0), 'Put a kick on pulse 1.'),
+        item('five', 'Snare or clap on pulse 5', back(p, 4), 'Add a snare or clap on pulse 5, where the group of three starts.'),
+        item('more', 'At least two more sounds', hitCount(p, 7) - (on(p.kick, 0) ? 1 : 0) - (back(p, 4) ? 1 : 0) >= 2, 'Add two more sounds anywhere in the bar.'),
+      ],
+    }, SEVEN),
+
+    // ---------------- Chord Lab (1.8): other keys ----------------
+    {
+      id: 'build-g', cab: 'harmony', kind: 'chord', title: 'Home in G', target: 'G',
+      teach: 'Every key has a home note and a home chord named after it. In the key of G major, G is home. Build the home chord, G major: G, B and D. Any octave works.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'G'),
+    },
+    {
+      id: 'build-d', cab: 'harmony', kind: 'chord', title: 'Sharp Thinking', target: 'D',
+      teach: 'D major needs a black key: D, F♯ and A. The sharp sign ♯ means one key higher, so F♯ (F sharp) is the black key just to the right of F. In the key of G, D major is the chord that pulls back home to G.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'D'),
+    },
+    {
+      id: 'build-am', cab: 'harmony', kind: 'chord', title: 'Home in A Minor', target: 'Am',
+      teach: 'The key of A minor uses the same white keys as C major, but A is home. Build its home chord, A minor: A, C and E. Then compare it with C major: two of the three notes are the same.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'Am'),
+    },
+    {
+      id: 'find-home', ear: true, cab: 'harmony', kind: 'quiz', qtype: 'homeq', title: 'Which One Ends at Home?', quiz: HOME_QUIZ,
+      teach: 'A progression that ends on the home chord sounds finished; one that stops somewhere else sounds like it wants to keep going. Each question names the key. Play both versions: which one ends at home?',
+      options: [['a', 'A ends at home'], ['b', 'B ends at home']],
+      answerOf: (q) => q.answer,
+    },
   ];
 
   const byId = {};
   LEVELS.forEach((l) => { byId[l.id] = l; });
 
-  const arcade = { CABINETS, LEVELS, byId, DUR, rhythmSteps, rhythmBeats, METER_QUIZ, SOUND_QUIZ, MIX_QUIZ, COPY_TARGET, COPY_PRO, MIRROR_CALL, SEQ_CALL, BASS_PROG, pattern, moves, notesOf };
+  const arcade = { CABINETS, LEVELS, byId, DUR, rhythmSteps, rhythmBeats, SIXES_QUIZ, HOME_QUIZ, METER_QUIZ, SOUND_QUIZ, MIX_QUIZ, COPY_TARGET, COPY_PRO, MIRROR_CALL, SEQ_CALL, BASS_PROG, pattern, moves, notesOf };
   arcade.newArcade = () => ({ done: {}, ear: {} });
   arcade.cabinet = (id) => CABINETS.find((c) => c.id === id);
   // A level is open when its cabinet's mission is done, or when it is free play from the start.
@@ -2407,7 +2531,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   };
   // Rewards for levels cleared.
   arcade.REWARDS = [{ at: 6, accessory: 'visor', label: 'Arcade visor' }, { at: 20, accessory: 'gold-phones', label: 'Gold headphones' },
-    { at: LEVELS.length, accessory: 'neon-shades', label: 'Neon shades' }];
+    // Fixed at 39 (every level before 1.8) so adding levels never re-locks shades a player already earned.
+    { at: 39, accessory: 'neon-shades', label: 'Neon shades' }];
   // Validate saved arcade progress. Times must be finite. A "by ear" record needs a listening level
   // that is also recorded as cleared. Since 1.4.2, ids this version does not know (levels added by a
   // newer version) are KEPT as they are, so opening a save in an older version never removes newer
@@ -3100,6 +3225,25 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     return { state: r.state, from: r.from, fixed: r.fixed };
   };
   store.importCode = (code) => store.importText(code).state;
+
+  // ---------- Song codes (1.8): one Studio song to share, never a whole save ----------
+  const SONG1 = 'RIFFSONG1:';
+  const SONG_MAX = 40000;   // a full composition encodes to well under 10 000 characters
+  store.SONG_PREFIX = SONG1;
+  store.exportSong = (comp, title) => SONG1 + b64enc(JSON.stringify({ app: 'riff-city', kind: 'song', v: 1, title: String(title || '').slice(0, 40), comp }));
+  // Returns { comp, title, fixed } with every field validated, or throws with a plain message.
+  store.importSong = (input) => {
+    const text = String(input || '').replace(/\s+/g, '');
+    const bad = 'That song code is incomplete or damaged. Copy the whole code and try again.';
+    if (!text.startsWith(SONG1)) throw new Error('That is not a Riff City song code. Song codes start with ' + SONG1);
+    if (text.length > SONG_MAX) throw new Error('That code is too long to be a Riff City song.');
+    let raw;
+    try { raw = JSON.parse(b64dec(text.slice(SONG1.length))); } catch (e) { throw new Error(bad); }
+    if (!isObj(raw) || raw.app !== 'riff-city' || raw.kind !== 'song' || !isObj(raw.comp)) throw new Error(bad);
+    if (raw.v !== 1) throw new Error('That song comes from a newer version of Riff City, so this version cannot open it.');
+    const r = repairComp(raw.comp);
+    return { comp: r.comp, fixed: r.fixed, title: typeof raw.title === 'string' ? raw.title.slice(0, 40) : '' };
+  };
 
   store.repairComp = repairComp;
   store.repairV1 = repairV1;
@@ -4172,7 +4316,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     { id: 'five-pin', label: '5/4 pin', unlockCase2: true },
     { id: 'visor', label: 'Arcade visor', unlockArcade: 6 },
     { id: 'gold-phones', label: 'Gold headphones', unlockArcade: 20 },
-    { id: 'neon-shades', label: 'Neon shades', unlockArcade: RC.arcade.LEVELS.length },
+    { id: 'neon-shades', label: 'Neon shades', unlockArcade: 39 },   // fixed: levels added in 1.8 must not re-lock earned shades
   ];
 
   const CHEST = ['star', 'record-pin', 'five-pin'];   // pins drawn on the shirt, not the head
@@ -4425,7 +4569,14 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     let focusRow = 0;
     let focusStep = 0;
     const cells = {};
+    // Optional unequal beat groups counted in pulses, e.g. [3, 3] for 6/8 or [2, 2, 3] for 7/8 (1.8).
+    const starts = o.groups ? o.groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1) : null;
+    const isStart = (i) => (starts ? starts.includes(i) : i % perBeat === 0);
+    const gapAt = (i, from) => i !== from && (starts ? starts.includes(i) : (i - from) % perBeat === 0);
+    const cellName = (i) => (starts ? 'pulse ' + (i + 1) + (isStart(i) ? ', start of group ' + (starts.indexOf(i) + 1) : '')
+      : 'beat ' + (Math.floor(i / perBeat) + 1) + (i % perBeat === 0 ? '' : ' ' + counts(i)));
     const counts = o.counts || ((i) => {
+      if (starts) return String(i + 1);
       const beat = Math.floor(i / perBeat) + 1;
       const sub = i % perBeat;
       if (sub === 0) return String(beat);
@@ -4443,14 +4594,14 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
         const block = h('div.sg-block', { style: { '--cols': String(to - from) } });
         block.appendChild(h('div.sg-label.sg-count-label', { 'aria-hidden': 'true' }, L === 0 ? 'Count' : ''));
         for (let i = from; i < to; i++) {
-          block.appendChild(h('div.sg-count' + (i % perBeat === 0 ? '.beat' : '') + ((i - from) % perBeat === 0 && i !== from ? '.gap' : ''), { 'aria-hidden': 'true', dataset: { step: String(i) } }, counts(i)));
+          block.appendChild(h('div.sg-count' + (isStart(i) ? '.beat' : '') + (gapAt(i, from) ? '.gap' : ''), { 'aria-hidden': 'true', dataset: { step: String(i) } }, counts(i)));
         }
         o.rows.forEach((row, r) => {
           block.appendChild(h('div.sg-label', { style: { '--c': row.color } }, h('span.swatch'), row.label));
           for (let i = from; i < to; i++) {
             const on = Boolean(o.get()[row.key][i]);
-            const name = row.label + ', ' + (i % perBeat === 0 ? 'beat ' + (Math.floor(i / perBeat) + 1) : 'beat ' + (Math.floor(i / perBeat) + 1) + ' ' + counts(i));
-            const c = h('button.cell' + (i % perBeat === 0 ? '.beat' : '') + ((i - from) % perBeat === 0 && i !== from ? '.gap' : '') + (row.locked ? '.locked' : ''), {
+            const name = row.label + ', ' + cellName(i);
+            const c = h('button.cell' + (isStart(i) ? '.beat' : '') + (gapAt(i, from) ? '.gap' : '') + (row.locked ? '.locked' : ''), {
               type: 'button',
               style: { '--c': row.color },
               'aria-pressed': on ? 'true' : 'false',
@@ -7398,6 +7549,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     { id: 'sounds', label: 'Sounds', need: 'studio' },
     { id: 'song', label: 'Song', need: 'studio' },
     { id: 'practice', label: 'Practice', need: 'block' },
+    { id: 'share', label: 'Share', need: 'block' },
   ];
   let studioTab = 'beats';
   function showStudio() {
@@ -7491,7 +7643,59 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       const items = RC.req.song(c.song);
       panel.append(h('div.rig', h('div.rig-head', h('span.rig-name', 'THE RIG'), h('span.rig-sub', 'Song arranger')), sb.el),
         h('p.small.muted', RC.req.allMet(items) ? 'Your song keeps the shape from Studio Time.' : 'Free creation: your song does not have to follow the Studio Time rules here. The festival soundcheck asks for them again if you replay it.'));
+    } else if (studioTab === 'share') {
+      panel.append(sharePanel());
     }
+  }
+
+  // ---------- Song codes (1.8): share one song as text; nothing is sent anywhere ----------
+  const songSource = (comp) => (comp.song ? S.song(() => comp, { ending: true }) : S.arrangement(() => comp, () => comp.arrangement));
+  function songSummary(c) {
+    return h('dl.preview-list',
+      h('dt', 'Tempo'), h('dd', c.bpm + ' BPM'),
+      h('dt', 'Beat arrangement'), h('dd', c.arrangement.join(' · ')),
+      h('dt', 'Chords'), h('dd', c.progression.join(' · ')),
+      h('dt', 'Melody'), h('dd', RC.theory.melodyNotes(c.melody.response).length + ' notes in the answer phrase'),
+      h('dt', 'Song'), h('dd', c.song ? c.song.map((s) => M.SECTION_LABEL[s.type]).join(' · ') : 'Not arranged yet (plays the beat arrangement)'));
+  }
+  function sharePanel() {
+    const titleIn = h('input', { type: 'text', id: 'song-title', maxlength: '40', autocomplete: 'off', placeholder: 'My song' });
+    const out = h('textarea', { id: 'song-code-out', rows: '3', readonly: true, 'aria-label': 'Your song code' });
+    const copyBtn = h('button.btn.small', { type: 'button', onclick: () => {
+      out.value = store.exportSong(app.state.comp, titleIn.value.trim());
+      const done = () => RC.ui.toast('Song code copied. Send it to a friend however you like.');
+      try { navigator.clipboard.writeText(out.value).then(done, () => { out.select(); RC.ui.toast('Select the code and copy it.'); }); } catch (e) { out.select(); }
+    } }, 'Copy my song code');
+    const inBox = h('textarea', { id: 'song-code-in', rows: '3', 'aria-label': 'Paste a friend\'s song code', placeholder: 'Paste a song code (it starts with ' + store.SONG_PREFIX + ')' });
+    const openBtn = h('button.btn.small', { type: 'button', onclick: () => openSong(inBox.value) }, 'Open this song');
+    return h('div.share-panel',
+      h('div.rig', h('div.rig-head', h('span.rig-name', 'SHARE'), h('span.rig-sub', 'Send your song as a code')),
+        h('p.small', 'A song code holds your Studio music only: beats, chords, bass, melody, sounds and song plan. It never includes your progress, your look or your name, unless you type one in the title.'),
+        h('div.row-gap', h('label.small', { for: 'song-title' }, 'Song title (optional):'), titleIn), h('div.row-gap', copyBtn), out),
+      h('div.rig', h('div.rig-head', h('span.rig-name', 'LISTEN'), h('span.rig-sub', 'Open a friend\'s song')),
+        h('p.small', 'Paste a song code to listen first. Nothing changes unless you choose to put it in your Studio.'),
+        inBox, h('div.row-gap', openBtn)));
+  }
+  function openSong(text) {
+    let res;
+    try { res = store.importSong(text); } catch (e) { RC.ui.toast(e.message, 'warn'); return; }
+    const src = songSource(res.comp);
+    const play = ed.playButton(() => src, { label: 'Play this song' });
+    RC.ui.confirm({
+      title: res.title ? 'Song: ' + res.title : 'A friend\'s song', yes: 'Put it in my Studio', danger: true,
+      body: h('div', h('div.row-gap', play), songSummary(res.comp),
+        res.fixed ? h('p.small.muted', 'Some parts of this code were not recognized and use the starting values instead.') : null,
+        h('p.small', 'Putting it in your Studio replaces your current Studio music. Your missions, arcade, Crate Lane progress and look stay the same, and a copy of your current save is kept first (Settings > Restore previous save).')),
+    }).then((ok) => {
+      if (play._dispose) play._dispose();
+      tr.stop();
+      if (!ok) return;
+      if (store.canWrite() && !store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
+      app.state.comp = res.comp;
+      const saved = store.save(app.state);
+      RC.ui.toast(saved ? 'The song is now in your Studio.' : 'The song is in your Studio, but it is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
+      app.go('studio');
+    });
   }
 
   // ---------- Settings, saving, about, glossary ----------
@@ -7662,6 +7866,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       h('p', 'Each mission takes roughly 10 to 20 minutes (estimates, not yet timed with players). Players can stop at any point; progress saves on this device.'),
       h('ul.teacher', RC.missions.list.map((m) => h('li', h('strong', m.title + ': '), m.summary))),
       h('p', 'Requirements check one musical feature at a time and accept many different answers. Every listening question has a visual hint, and no step needs split-second timing. The optional tap-along practice in Mission 1 and the Studio is the only timed activity. Crate Lane\'s two history cases teach checking claims against evidence; the Riff Arcade adds short practice levels.'),
+      h('div.row-gap', h('button.btn', { type: 'button', onclick: showGuide }, 'Open the printable teacher guide')),
       h('h3', 'Keyboard'),
       h('p', 'P plays or stops the main music on screen. Arrow keys move around a grid and Space or Enter toggles a square. On the keyboard screens, the keys A to L play notes. On Crate Lane, arrow keys or W A S D walk and E or Enter looks or talks. Escape closes a window.'),
       h('h3', 'Play it like an app'),
@@ -7673,6 +7878,53 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       h('p.small.muted', 'Build ' + RC.BUILD + '.')) });
   }
   app.showAbout = showAbout;
+
+  // Teacher and parent guide (1.8): built from the game's own data, printable, and free of player data.
+  function showGuide() {
+    const A = RC.arcade;
+    const NEW18 = ['two-big-beats', 'twos-or-threes', 'six-eight-groove', 'two-two-three', 'seven-eight-groove', 'build-g', 'build-d', 'build-am', 'find-home'];
+    const body = h('div.guide',
+      h('p', 'Riff City ' + RC.VERSION + ' is a browser music game for beginners, about ages 12 to 15. Players build beats, melodies, chords, bass lines and a whole song, then hear the neighborhood play it back. Music history is woven in, with sources listed in About. Each mission takes roughly 10 to 20 minutes (an estimate, not yet timed with players).'),
+      h('h3', 'The six missions'),
+      h('ol', RC.missions.list.map((m) => h('li', h('strong', m.title + '. '), m.summary, m.steps ? h('br') : null,
+        m.steps ? h('small', 'Steps: ' + m.steps.map((s) => s.title).join(' · ')) : null))),
+      h('h3', 'Riff Arcade: short practice levels'),
+      h('p.small', 'Each cabinet opens when its mission is finished; a few levels are free from the start. 🎧 marks listening levels: each also has a picture hint, so it can be cleared with the sound off. ★ marks levels new in 1.8.'),
+      h('ul', A.CABINETS.map((c) => h('li', h('strong', c.title + ' '), h('small', '(after ' + RC.missions.byId[c.unlock].title + '): '),
+        A.LEVELS.filter((l) => l.cab === c.id).map((l) => l.title + (l.ear ? ' 🎧' : '') + (NEW18.includes(l.id) ? ' ★' : '')).join(', ')))),
+      h('h3', 'Crate Lane: history detective work'),
+      h('p', 'Two cases, "The Song That Came Back" ("Blue Moon of Kentucky") and "Counting in Five" (the Dave Brubeck Quartet\'s "Take Five"). Players collect evidence cards, put dates in order, choose an explanation the evidence supports and build a shop-window display. Wrong explanations are allowed to be tried; the game points back to the evidence.'),
+      h('h3', 'Ways in for every player'),
+      h('ul',
+        h('li', 'No step needs quick timing. The tap-along practice is optional and has timing help on by default.'),
+        h('li', 'Every listening question has a picture hint. Clearing a level "by ear" (sound on, no hints) is recorded separately and is never required.'),
+        h('li', 'Settings: note names on keys and staffs, sound captions in the scene pictures, reduce motion, volume and mute.'),
+        h('li', 'Keyboard: arrow keys move around grids, Space or Enter toggles a square, P plays or stops the music, and Escape closes a window. On Crate Lane, arrow keys or W A S D walk and E talks.'),
+        h('li', 'Answers are checked one musical idea at a time and many different answers pass.')),
+      h('h3', 'Things to talk about'),
+      h('ul',
+        h('li', 'After Block Party: why might a dancer want the "break" of a record to last longer? What did the early DJs do about it?'),
+        h('li', 'After Rooftop Reply: how is a musical call and response like a conversation? Can you answer without copying?'),
+        h('li', 'After Bass and Harmony: what changes when the bass plays the root, and what changes when it moves?'),
+        h('li', 'After Rhythm Junction and the new meter levels: 3/4 and 6/8 both have six eighth notes in a bar. How do they feel different? Where do you feel the strong beats in 2 + 2 + 3?'),
+        h('li', 'After the new key levels: what makes a chord sound like "home"? Is it the same note in every key?'),
+        h('li', 'After Crate Lane: which claims had the strongest evidence? Where did the sources disagree, and how did the game say so?')),
+      h('h3', 'Saving, backups and sharing'),
+      h('ul',
+        h('li', 'Progress saves automatically in this browser on this device only. There are no accounts and nothing is sent anywhere.'),
+        h('li', 'Settings can make a backup file or a save code to move progress to another browser. Restoring always shows a preview first and keeps a copy of the current save.'),
+        h('li', 'Studio > Share makes a song code that holds only the Studio music (no progress, look or name unless a title is typed). Opening a friend\'s code plays it first; it replaces the Studio music only if the player chooses, and a copy of the current save is kept.'),
+        h('li', 'Over https, Riff City can be added to a home screen and played offline. On iPhone and iPad the home-screen app keeps its own saves.')),
+      h('p.small.muted', 'Printed from Riff City ' + RC.VERSION + ' (build ' + RC.BUILD + '). This guide contains no player information.'));
+    const print = h('button.btn.primary', { type: 'button', onclick: () => {
+      document.body.classList.add('print-guide');
+      const off = () => { document.body.classList.remove('print-guide'); window.removeEventListener('afterprint', off); };
+      window.addEventListener('afterprint', off);
+      window.print();
+    } }, 'Print this guide');
+    RC.ui.dialog({ title: 'Teacher and parent guide', wide: true, body: h('div', h('div.row-gap.no-print', print), body) });
+  }
+  app.showGuide = showGuide;
 
   // ---------- Keyboard shortcut: P plays or stops the main music on screen ----------
   document.addEventListener('keydown', (e) => {
@@ -9778,7 +10030,9 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
         const perBeat = lv.perBeat || 4;
         const pat = lv.start();
         getValue = () => pat;
-        const sub = lv.copy ? 'Your beat' : steps === 12 ? 'Drum grid · one bar of 3/4' : steps === 8 ? 'Drum grid · 4/4 in eighth notes' : 'Drum grid · one bar of 4/4';
+        const sub = lv.copy ? 'Your beat' : lv.groups ? 'Drum grid · one bar of ' + lv.meter + ', pulses grouped ' + lv.groups.join(' + ')
+          : steps === 12 ? 'Drum grid · one bar of 3/4' : steps === 8 ? 'Drum grid · 4/4 in eighth notes' : 'Drum grid · one bar of 4/4';
+        if (lv.example) work.appendChild(examplePanel(lv));
         if (lv.notation) {
           const lab = h('div.notation-box');
           const draw = (labels) => { clear(lab); lab.appendChild(rhythmSvg(lv.notation, { width: 420, labels, aria: 'One bar of rhythm notation to read' })); };
@@ -9791,7 +10045,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
           } }, 'Show me the beat counts');
           work.appendChild(h('div.notation-panel', h('p.small.muted', 'Read this bar:'), lab, tb));
         }
-        work.appendChild(drumRig(pat, steps, perBeat, lv.rows, sub));
+        work.appendChild(drumRig(pat, steps, perBeat, lv.rows, sub, lv.groups, lv.meter));
         if (lv.copy) work.appendChild(copyPanel(lv.copy));
       },
       melody() { melodyRig(); },
@@ -9846,11 +10100,11 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       quiz() { quiz(); },
     };
 
-    function drumRig(pat, steps, perBeat, rowKeys, sub) {
-      const bar = { steps, perBeat, beats: steps / perBeat, meter: steps === 12 ? '3/4' : '4/4', meta: {} };
+    function drumRig(pat, steps, perBeat, rowKeys, sub, groups, meter) {
+      const bar = { steps, perBeat, beats: groups ? groups.length : steps / perBeat, meter: meter || (steps === 12 ? '3/4' : '4/4'), meta: {} };
       const src = { name: 'arcade', bpm: () => sb.bpm, length: () => 1, bar: () => bar, events: (b, s) => S.drumEvents(pat, s) };
       const hist = ed.History(() => pat, (v) => { Object.keys(v).forEach((k) => { pat[k] = v[k]; }); grid.sync(); evaluate(); }, () => undo.sync());
-      const grid = ed.StepGrid({ label: 'Drum grid', steps, perBeat, rows: rowsFor(rowKeys), get: () => pat, history: hist,
+      const grid = ed.StepGrid({ label: 'Drum grid', steps, perBeat, groups, rows: rowsFor(rowKeys), get: () => pat, history: hist,
         preview: (key) => RC.audio.preview({ kind: 'drum', voice: key, vel: 0.9 }), isMine: (it) => it.src === src,
         onChange: () => { evaluate(); undo.sync(); } });
       const undo = ed.undoBar(hist, () => { grid.sync(); evaluate(); });
@@ -9862,6 +10116,25 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     function dotRow(label, hits, steps, perBeat) {
       return h('div.dotrow', h('span.dotrow-label', label), h('div.dotline', { role: 'img', 'aria-label': label + ': hits on ' + (hits.length ? hits.map((i) => (Math.floor(i / perBeat) + 1) + (i % perBeat ? [' ', ' e', ' and', ' a'][i % perBeat] : '')).join(', ') : 'nothing') },
         range(steps).map((i) => h('span' + (hits.includes(i) ? '.on' : '') + (i % perBeat === 0 ? '.beat' : '')))));
+    }
+
+    // 1.8: an example bar for grouped meters, shown and playable from the start (it is teaching, not a hint).
+    function groupSource(rows, steps, groups, meter, bpm) {
+      const p = A.pattern(rows, steps);
+      const starts = groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1);
+      return { name: 'example', bpm: bpm || (() => sb.bpm), length: () => 2, bar: () => ({ steps, perBeat: 2, beats: groups.length, meter, meta: {} }),
+        events: (b, s) => S.drumEvents(p, s).map((e) => (s === 0 ? Object.assign({}, e, { vel: Math.min(1.2, (e.vel || 1) * 1.25) }) : starts.includes(s) ? e : Object.assign({}, e, { vel: (e.vel || 1) * 0.7 }))) };
+    }
+    function groupDots(rows, steps, groups) {
+      const starts = groups.reduce((a, n) => a.concat(a[a.length - 1] + n), [0]).slice(0, -1);
+      return h('div.group-dots', { role: 'img', 'aria-label': steps + ' pulses grouped ' + groups.join(' + ') + '. Big dots start each group.' },
+        groups.map((n, g) => h('span.gd-group', range(n).map((k) => h('i' + (k === 0 ? '.strong' : '') + (rows.kick && rows.kick.includes(starts[g] + k) ? '.kick' : ''), String(starts[g] + k + 1))))));
+    }
+    function examplePanel(l) {
+      const play = ed.playButton(() => groupSource(l.example, l.steps, l.groups, l.meter), { label: 'Play the example' });
+      own(play._dispose);
+      return h('div.copy-panel', h('p.small.muted', 'Example: one bar of ' + l.meter + ', grouped ' + l.groups.join(' + ') + '. Each box is a group; the big dot starts it.'),
+        groupDots(l.example, l.steps, l.groups), h('div.row-gap', play));
     }
 
     function copyPanel(target) {
@@ -10023,6 +10296,24 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     const QUIZ = {
       meter: (q) => ({ prompt: q.prompt, play: [{ label: 'Play the beat', fn: () => playOnce(meterSource(q)) }], assist: () => meterHint(q),
         explain: (x, ok) => (ok ? 'Yes: it counts in ' + (q.meter === 3 ? 'threes: 1 2 3, 1 2 3.' : 'fours: 1 2 3 4, 1 2 3 4.') : 'Not quite. Find the strong beat and count to the next one.') }),
+      homeq: (q) => {
+        const prog = (chords) => ({ name: 'quiz', bpm: () => 100, length: () => chords.length, bar: (i) => ({ steps: 4, perBeat: 1, beats: 4, meter: '4/4', meta: { barIndex: i } }),
+          events: (b, s) => (s === 0 ? [{ kind: 'chord', inst: 'pad', midis: S.voiceChord(chords[b]), len: 4, vel: 0.9 }, { kind: 'note', inst: 'bass', midi: T.chordRoot(chords[b], 2), len: 4, vel: 0.8 }]
+            : [{ kind: 'drum', voice: 'hat', vel: 0.3 }]) });
+        const row = (k) => h('div.home-row', h('b', k.toUpperCase()), q[k].map((c, i) => h('span.home-chip' + (c === q.home ? '.home' : '') + (i === 3 ? '.last' : ''), c)));
+        return { prompt: 'Key: ' + q.key + '. Which version ends at home?', play: [{ label: 'Play A', fn: () => playOnce(prog(q.a)) }, { label: 'Play B', fn: () => playOnce(prog(q.b)) }],
+          assist: () => h('div.home-hint', { role: 'img', 'aria-label': 'Home in ' + q.key + ' is ' + T.CHORDS[q.home].label + '. A: ' + q.a.join(', ') + '. B: ' + q.b.join(', ') + '.' },
+            h('p.small', 'The home chord of ' + q.key + ' is ', h('b', q.home), '. Highlighted chords are home; look at the last one.'), row('a'), row('b')),
+          explain: (x, ok) => (ok ? 'Yes! It ends on ' + T.CHORDS[q.home].label + ', the home chord of ' + q.key + '.' : 'Not quite. Listen to the very last chord: does it sound finished?') };
+      },
+      sixes: (q) => {
+        const groups = q.meter === '6/8' ? [3, 3] : [2, 2, 2];
+        const rows = q.meter === '6/8' ? { kick: [0], snare: [3], hat: [0, 1, 2, 3, 4, 5] } : { kick: [0], snare: [2, 4], hat: [0, 1, 2, 3, 4, 5] };
+        return { prompt: 'Six eighth notes per bar. Are they grouped in twos (3/4) or in threes (6/8)?',
+          play: [{ label: 'Play the beat', fn: () => playOnce(groupSource(rows, 6, groups, q.meter, () => q.bpm)) }],
+          assist: () => h('div', groupDots(rows, 6, groups), h('p.small', q.meter === '6/8' ? 'Two groups of three.' : 'Three groups of two.')),
+          explain: (x, ok) => (ok ? 'Yes: ' + (q.meter === '6/8' ? 'two big beats, ONE two three FOUR five six.' : 'three beats, ONE two THREE four FIVE six.') : 'Not quite. Listen for the strong sounds and count the pulses between them.') };
+      },
       sound: (q) => ({ prompt: 'Which sound is this?', play: [{ label: 'Play the sound', fn: () => RC.audio.resume().then(() => RC.audio.preview(Object.assign({ vel: 1, len: q.play.inst === 'horn' ? 4 : 2 }, q.play), 0.6)) }],
         assist: () => soundHint(q), explain: (x, ok) => (ok ? 'Yes! ' + SOUND_WORDS[q.answer] : 'Not quite. Listen to how it starts, how long it lasts and how bright it is.') }),
       mix: (q) => ({ prompt: q.prompt, play: [{ label: 'Play A', fn: () => playOnce(mixSource(q, 'a')) }, { label: 'Play B', fn: () => playOnce(mixSource(q, 'b')) }],

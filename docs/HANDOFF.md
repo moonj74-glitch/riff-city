@@ -1,3 +1,29 @@
+# RIFF CITY — HANDOFF 14 (1.8.0)
+
+Development moved to a local clone on Jason's computer (RIFF-CITY-HANDOFF.md, RCv35). Jason asked
+for the planned levels, features and options to be built; the GPT owner chat ranked them (RCv39).
+Branch `claude/riff-city-1.8-polish`, not merged, not published, not pushed. Details in CHANGELOG
+1.8.0.
+
+| What | Where |
+|---|---|
+| Grouped meters (6/8, 7/8): level data, checks, quiz | `03b-arcade.js` (`SIX`, `SEVEN`, `groupCheck`, `SIXES_QUIZ`) |
+| Group-aware step grid | `09-editors.js` `StepGrid` option `groups` (counts, bold starts, gaps, labels) |
+| Example player, group dots, `sixes` and `homeq` quizzes | `24-arcade.js` (`groupSource`, `groupDots`, `examplePanel`, `QUIZ`) |
+| Keys: D major chord (levels only), key levels, `HOME_QUIZ` | `01-theory.js` (`CHORDS.D`, not in `CHORD_ORDER`), `03b-arcade.js` |
+| Song codes | `04-storage.js` (`exportSong`, `importSong`), `20-app.js` (Studio Share tab, `openSong`) |
+| Teacher guide and print CSS | `20-app.js` (`showGuide`), `styles.css` (`@media print`) |
+| Neon shades fixed at 39 | `03b-arcade.js` `REWARDS`, `08-ui.js` `ACCESSORIES` |
+
+Decisions: song import replaces the Studio song (with the previous save kept) instead of adding
+"a new creation", because the save holds one composition and a creations list would be a save
+format change. Bell-pattern level held (needs a sourced transcription). Rig stays in C.
+
+Not checked: a real phone or Safari, listening to the new examples and quizzes, a printed paper
+copy (print media was checked in Chromium), and whether the new levels are fun.
+
+---
+
 # RIFF CITY — HANDOFF 13 (1.7.1)
 
 Phone polish at Jason's request ("improve this in any way") while ChatGPT was down. Branch

@@ -405,3 +405,32 @@ test('1.4.2: progress on levels this version does not know survives load and sav
   assert.equal(after.arcade.done['level-from-the-future'], 77, 'and it is still in the save');
   assert.equal(after.arcade.ear['level-from-the-future'], 78);
 });
+
+// ---------- 1.8: song codes ----------
+test('1.8 song codes: round trip one composition, reject damaged or wrong codes, never a whole save', () => {
+  const RC = loadRC();
+  const S = RC.store;
+  const c = RC.model.newComp();
+  c.bpm = 120; c.arrangement = ['A', 'B', 'B', 'A']; c.patterns.B = RC.model.starterPattern();
+  c.progression = ['C', 'Am', 'F', 'G']; c.melody.response = [64, 67, 72, null, 69, 67, 60, 'r'];
+  c.song = RC.model.draftSong();
+  const code = S.exportSong(c, '<b>Penny</b> & me');
+  assert.ok(code.startsWith('RIFFSONG1:'));
+  const back = S.importSong('  ' + code.slice(0, 30) + '\n' + code.slice(30) + '  ');
+  assert.equal(back.fixed, 0);
+  assert.deepEqual(plain(back.comp), plain(Object.assign(RC.model.newComp(), c)));
+  assert.equal(back.title, '<b>Penny</b> & me', 'title kept as plain text');
+  assert.ok(!('progress' in back.comp) && !('avatar' in back.comp));
+  // A save code is not a song code, and nonsense is refused with a plain message.
+  const st = RC.model.newState();
+  assert.throws(() => S.importSong(S.exportCode(st)), /not a Riff City song code/);
+  assert.throws(() => S.importSong('RIFFSONG1:%%%'), /incomplete or damaged/);
+  assert.throws(() => S.importSong('RIFFSONG1:' + Buffer.from(JSON.stringify({ app: 'other', kind: 'song', v: 1, comp: {} })).toString('base64')), /damaged/);
+  assert.throws(() => S.importSong('RIFFSONG1:' + Buffer.from(JSON.stringify({ app: 'riff-city', kind: 'song', v: 2, comp: {} })).toString('base64')), /newer version/);
+  assert.throws(() => S.importSong('RIFFSONG1:' + 'A'.repeat(50000)), /too long/);
+  // Bad fields fall back to safe defaults and are counted.
+  const bad = S.importSong('RIFFSONG1:' + Buffer.from(JSON.stringify({ app: 'riff-city', kind: 'song', v: 1, comp: { bpm: 9999, progression: ['C', 'D', 'C', 'C'], song: 'x' } })).toString('base64'));
+  assert.equal(bad.comp.bpm, RC.model.newComp().bpm);
+  assert.deepEqual(plain(bad.comp.progression), ['C', 'C', 'C', 'C'], 'D is not a Rig chord');
+  assert.ok(bad.fixed >= 3);
+});

@@ -56,7 +56,7 @@ test('cabinets stay unplugged until their mission is done, then a level clears o
   st = await state(page);
   assert.equal(st.arcade.done['four-floor'], t, 'kept after reload, first time unchanged');
   await page.evaluate(() => RC.app.go('arcade'));
-  assert.match(await page.textContent('.tickets'), /1 of 39 levels cleared/);
+  assert.match(await page.textContent('.tickets'), /1 of 48 levels cleared/);
   assert.match(await page.getAttribute('.lv-btn[data-level="four-floor"]', 'aria-label'), /cleared/);
   assert.deepEqual(errors, []);
   await page.context().close();
@@ -369,7 +369,7 @@ test('1.4.1: free play before any mission, and "by ear" is only given when it wa
   assert.deepEqual(Object.keys(st.arcade.ear), ['high-low']);
   assert.deepEqual(st.progress.done, {}, 'no mission needed');
   await page.evaluate(() => RC.app.go('arcade'));
-  assert.match(await page.textContent('.tickets'), /3 of 39 levels cleared · 🎧 1 by ear/);
+  assert.match(await page.textContent('.tickets'), /3 of 48 levels cleared · 🎧 1 by ear/);
   assert.match(await page.getAttribute('.lv-btn[data-level="high-low"]', 'aria-label'), /cleared by ear/);
   assert.doesNotMatch(await page.getAttribute('.lv-btn[data-level="up-or-down"]', 'aria-label'), /by ear/);
   assert.deepEqual(errors, []);

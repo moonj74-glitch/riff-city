@@ -766,6 +766,15 @@ button.pr-count { cursor: pointer; }
 .meter-hint i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); display: inline-block; }
 .meter-hint i.strong { width: 24px; height: 24px; background: var(--pink); border: 2px solid var(--ink); }
 .meter-hint small { flex-basis: 100%; }
+.group-dots { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.group-dots .gd-group { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); }
+.group-dots i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); font-weight: 700; font-size: 11px; line-height: 1; font-style: normal; color: var(--ink); }
+.group-dots i.strong { width: 30px; height: 30px; font-size: 13px; }
+.group-dots i.kick { background: var(--pink); }
+.home-hint .home-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.home-hint .home-chip { min-width: 40px; padding: 4px 8px; text-align: center; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); font-weight: 700; }
+.home-hint .home-chip.home { background: var(--sun); color: #1B1838; }
+.home-hint .home-chip.last { outline: 3px dashed var(--ink); outline-offset: 2px; }
 .sound-hint { margin: 8px 0; color: var(--ink); }
 .sound-pic { width: min(100%, 320px); height: auto; display: block; }
 .mix-hint { display: flex; gap: 18px; align-items: flex-end; margin: 8px 0; }
@@ -947,4 +956,16 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   .nav-prev .lbl-long { display: none; }
   .nav-prev .lbl-short { display: inline; font-size: 1.3rem; line-height: 1; }
   .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Teacher guide printing (1.8): only the guide dialog goes to paper. */
+@media print {
+  body.print-guide > *:not(.shade) { display: none !important; }
+  body.print-guide .shade { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+  body.print-guide .dialog { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; width: auto !important; max-width: none !important; background: #fff !important; color: #000 !important; }
+  body.print-guide .dialog * { color: #000 !important; background: transparent !important; }
+  body.print-guide .dialog-head button, body.print-guide .dialog-actions, body.print-guide .no-print { display: none !important; }
+  body.print-guide .dialog-body { overflow: visible !important; max-height: none !important; }
+  body.print-guide .guide h3 { break-after: avoid; }
+  body.print-guide .guide li { break-inside: avoid; }
 }

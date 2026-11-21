@@ -130,6 +130,40 @@
     { id: 'b9', tokens: ['h', 'q', 'e', 'e', 'q'], answer: '5' },
   ];
 
+  // 1.8: meters counted in eighth-note pulses, grouped unequally where the meter needs it.
+  const SIX = { steps: 6, perBeat: 2, groups: [3, 3], meter: '6/8' };
+  const SEVEN = { steps: 7, perBeat: 2, groups: [2, 2, 3], meter: '7/8' };
+  const pulse = (i) => 'pulse ' + (i + 1);
+  const allPulses = (n) => Array.from({ length: n }, (_, i) => i);
+  const hitCount = (p, n) => allPulses(n).reduce((t, i) => t + M.ALL_ROWS.filter((k) => on(p[k], i)).length, 0);
+  // Kick exactly on the group starts and a hi-hat on every pulse.
+  const groupCheck = (p, g, n) => {
+    const missing = g.filter((i) => !on(p.kick, i));
+    const extra = allPulses(n).filter((i) => on(p.kick, i) && !g.includes(i));
+    const hats = allPulses(n).filter((i) => !on(p.hat, i));
+    return [
+      item('starts', 'Kick on ' + list(g.map(pulse)), !missing.length, 'Add a kick on ' + list(missing.map(pulse)) + '.'),
+      item('only', 'No kick inside a group', !extra.length, 'Take the kick off ' + list(extra.map(pulse)) + '.'),
+      item('hats', 'Hi-hat on every pulse', !hats.length, 'Add a hi-hat on ' + list(hats.map(pulse)) + '.'),
+    ];
+  };
+  // Both bars have six eighth notes; 3/4 groups them 2+2+2, 6/8 groups them 3+3.
+  const SIXES_QUIZ = [
+    { id: 'x1', meter: '6/8', bpm: 96 }, { id: 'x2', meter: '3/4', bpm: 92 }, { id: 'x3', meter: '6/8', bpm: 120 },
+    { id: 'x4', meter: '3/4', bpm: 116 }, { id: 'x5', meter: '3/4', bpm: 84 }, { id: 'x6', meter: '6/8', bpm: 84 },
+    { id: 'x7', meter: '6/8', bpm: 108 }, { id: 'x8', meter: '3/4', bpm: 104 },
+  ];
+
+  // 1.8: home chords. Each key's home is the chord named after it; one version ends there.
+  const HOME_QUIZ = [
+    { id: 'k1', key: 'G major', home: 'G', a: ['G', 'C', 'D', 'G'], b: ['G', 'C', 'G', 'D'], answer: 'a' },
+    { id: 'k2', key: 'F major', home: 'F', a: ['F', 'Dm', 'F', 'C'], b: ['F', 'Dm', 'C', 'F'], answer: 'b' },
+    { id: 'k3', key: 'A minor', home: 'Am', a: ['Am', 'F', 'G', 'Am'], b: ['Am', 'Dm', 'Em', 'F'], answer: 'a' },
+    { id: 'k4', key: 'C major', home: 'C', a: ['C', 'Am', 'F', 'G'], b: ['C', 'F', 'G', 'C'], answer: 'b' },
+    { id: 'k5', key: 'G major', home: 'G', a: ['G', 'Em', 'C', 'D'], b: ['G', 'Em', 'D', 'G'], answer: 'b' },
+    { id: 'k6', key: 'A minor', home: 'Am', a: ['Am', 'Dm', 'Em', 'Am'], b: ['Am', 'G', 'F', 'Em'], answer: 'a' },
+  ];
+
   const COPY_PRO = { kick: [0, 3, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12], open: [14] };
   const SEQ_CALL = [60, 62, 64, 'r', 62, 64, 65, 'r'];
   const CONTOUR_QUIZ = [
@@ -615,12 +649,80 @@
       options: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']],
       answerOf: (q) => q.answer,
     },
+
+    // ---------------- Meter Mixer (1.8): 6/8 and 7/8 ----------------
+    Object.assign({
+      id: 'two-big-beats', cab: 'meter', kind: 'grid', title: 'Two Big Beats',
+      teach: 'A bar of 6/8 has six quick pulses in two groups of three: ONE two three, FOUR five six. Each group feels like one big beat, so 6/8 swings along in two. Play the example, then put a kick on the first pulse of each group (pulses 1 and 4) and a hi-hat on all six.',
+      example: { kick: [0, 3], hat: [0, 1, 2, 3, 4, 5] },
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 6),
+      check: (p) => groupCheck(p, [0, 3], 6),
+    }, SIX),
+    {
+      id: 'twos-or-threes', ear: true, cab: 'meter', kind: 'quiz', qtype: 'sixes', title: 'Twos or Threes?', quiz: SIXES_QUIZ,
+      teach: '3/4 and 6/8 both fill a bar with six eighth notes. 3/4 groups them in twos (three beats: 1-2, 3-4, 5-6). 6/8 groups them in threes (two big beats: 1-2-3, 4-5-6). Listen for where the strong sounds fall.',
+      options: [['3/4', '3/4 (three groups of two)'], ['6/8', '6/8 (two groups of three)']],
+      answerOf: (q) => q.meter,
+    },
+    Object.assign({
+      id: 'six-eight-groove', cab: 'meter', kind: 'grid', title: 'Your 6/8 Groove',
+      teach: 'Now make 6/8 your own. Keep a kick on pulse 1 and put a snare or clap on pulse 4, the second big beat. Then add at least two more sounds anywhere you like and listen to how it rolls.',
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 6),
+      check: (p) => [
+        item('one', 'Kick on pulse 1', on(p.kick, 0), 'Put a kick on pulse 1.'),
+        item('four', 'Snare or clap on pulse 4', back(p, 3), 'Add a snare or clap on pulse 4.'),
+        item('more', 'At least two more sounds', hitCount(p, 6) - (on(p.kick, 0) ? 1 : 0) - (back(p, 3) ? 1 : 0) >= 2, 'Add two more sounds anywhere in the bar.'),
+      ],
+    }, SIX),
+    Object.assign({
+      id: 'two-two-three', cab: 'meter', kind: 'grid', title: 'Two, Two, Three',
+      teach: 'This 7/8 example groups seven quick pulses as 2 + 2 + 3: ONE two, THREE four, FIVE six seven. (Other music in 7/8 groups them differently, such as 3 + 2 + 2.) Play the example, then put a kick on the first pulse of each group (pulses 1, 3 and 5) and a hi-hat on all seven.',
+      example: { kick: [0, 2, 4], hat: [0, 1, 2, 3, 4, 5, 6] },
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 7),
+      check: (p) => groupCheck(p, [0, 2, 4], 7),
+    }, SEVEN),
+    Object.assign({
+      id: 'seven-eight-groove', cab: 'meter', kind: 'grid', title: 'Your 7/8 Groove',
+      teach: 'Make a 7/8 groove of your own on the 2 + 2 + 3 groups. Keep a kick on pulse 1, mark the start of the long group (pulse 5) with a snare or clap, and add at least two more sounds anywhere you like.',
+      rows: ['kick', 'snare', 'clap', 'hat'], start: () => pattern({}, 7),
+      check: (p) => [
+        item('one', 'Kick on pulse 1', on(p.kick, 0), 'Put a kick on pulse 1.'),
+        item('five', 'Snare or clap on pulse 5', back(p, 4), 'Add a snare or clap on pulse 5, where the group of three starts.'),
+        item('more', 'At least two more sounds', hitCount(p, 7) - (on(p.kick, 0) ? 1 : 0) - (back(p, 4) ? 1 : 0) >= 2, 'Add two more sounds anywhere in the bar.'),
+      ],
+    }, SEVEN),
+
+    // ---------------- Chord Lab (1.8): other keys ----------------
+    {
+      id: 'build-g', cab: 'harmony', kind: 'chord', title: 'Home in G', target: 'G',
+      teach: 'Every key has a home note and a home chord named after it. In the key of G major, G is home. Build the home chord, G major: G, B and D. Any octave works.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'G'),
+    },
+    {
+      id: 'build-d', cab: 'harmony', kind: 'chord', title: 'Sharp Thinking', target: 'D',
+      teach: 'D major needs a black key: D, F♯ and A. The sharp sign ♯ means one key higher, so F♯ (F sharp) is the black key just to the right of F. In the key of G, D major is the chord that pulls back home to G.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'D'),
+    },
+    {
+      id: 'build-am', cab: 'harmony', kind: 'chord', title: 'Home in A Minor', target: 'Am',
+      teach: 'The key of A minor uses the same white keys as C major, but A is home. Build its home chord, A minor: A, C and E. Then compare it with C major: two of the three notes are the same.',
+      start: () => [],
+      check: (notes) => req.triad(notes, 'Am'),
+    },
+    {
+      id: 'find-home', ear: true, cab: 'harmony', kind: 'quiz', qtype: 'homeq', title: 'Which One Ends at Home?', quiz: HOME_QUIZ,
+      teach: 'A progression that ends on the home chord sounds finished; one that stops somewhere else sounds like it wants to keep going. Each question names the key. Play both versions: which one ends at home?',
+      options: [['a', 'A ends at home'], ['b', 'B ends at home']],
+      answerOf: (q) => q.answer,
+    },
   ];
 
   const byId = {};
   LEVELS.forEach((l) => { byId[l.id] = l; });
 
-  const arcade = { CABINETS, LEVELS, byId, DUR, rhythmSteps, rhythmBeats, METER_QUIZ, SOUND_QUIZ, MIX_QUIZ, COPY_TARGET, COPY_PRO, MIRROR_CALL, SEQ_CALL, BASS_PROG, pattern, moves, notesOf };
+  const arcade = { CABINETS, LEVELS, byId, DUR, rhythmSteps, rhythmBeats, SIXES_QUIZ, HOME_QUIZ, METER_QUIZ, SOUND_QUIZ, MIX_QUIZ, COPY_TARGET, COPY_PRO, MIRROR_CALL, SEQ_CALL, BASS_PROG, pattern, moves, notesOf };
   arcade.newArcade = () => ({ done: {}, ear: {} });
   arcade.cabinet = (id) => CABINETS.find((c) => c.id === id);
   // A level is open when its cabinet's mission is done, or when it is free play from the start.
@@ -658,7 +760,8 @@
   };
   // Rewards for levels cleared.
   arcade.REWARDS = [{ at: 6, accessory: 'visor', label: 'Arcade visor' }, { at: 20, accessory: 'gold-phones', label: 'Gold headphones' },
-    { at: LEVELS.length, accessory: 'neon-shades', label: 'Neon shades' }];
+    // Fixed at 39 (every level before 1.8) so adding levels never re-locks shades a player already earned.
+    { at: 39, accessory: 'neon-shades', label: 'Neon shades' }];
   // Validate saved arcade progress. Times must be finite. A "by ear" record needs a listening level
   // that is also recorded as cleared. Since 1.4.2, ids this version does not know (levels added by a
   // newer version) are KEPT as they are, so opening a save in an older version never removes newer

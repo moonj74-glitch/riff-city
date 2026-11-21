@@ -52,6 +52,8 @@
     F: { root: 5, quality: 'major', label: 'F major' },
     G: { root: 7, quality: 'major', label: 'G major' },
     Am: { root: 9, quality: 'minor', label: 'A minor' },
+    // 1.8: for the key-of-G arcade levels only. Not in CHORD_ORDER, so the Rig and saves stay in C.
+    D: { root: 2, quality: 'major', label: 'D major' },
   };
   const QUALITY = { major: [0, 4, 7], minor: [0, 3, 7] };
   theory.CHORDS = CHORDS;

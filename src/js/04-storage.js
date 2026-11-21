@@ -399,6 +399,25 @@
   };
   store.importCode = (code) => store.importText(code).state;
 
+  // ---------- Song codes (1.8): one Studio song to share, never a whole save ----------
+  const SONG1 = 'RIFFSONG1:';
+  const SONG_MAX = 40000;   // a full composition encodes to well under 10 000 characters
+  store.SONG_PREFIX = SONG1;
+  store.exportSong = (comp, title) => SONG1 + b64enc(JSON.stringify({ app: 'riff-city', kind: 'song', v: 1, title: String(title || '').slice(0, 40), comp }));
+  // Returns { comp, title, fixed } with every field validated, or throws with a plain message.
+  store.importSong = (input) => {
+    const text = String(input || '').replace(/\s+/g, '');
+    const bad = 'That song code is incomplete or damaged. Copy the whole code and try again.';
+    if (!text.startsWith(SONG1)) throw new Error('That is not a Riff City song code. Song codes start with ' + SONG1);
+    if (text.length > SONG_MAX) throw new Error('That code is too long to be a Riff City song.');
+    let raw;
+    try { raw = JSON.parse(b64dec(text.slice(SONG1.length))); } catch (e) { throw new Error(bad); }
+    if (!isObj(raw) || raw.app !== 'riff-city' || raw.kind !== 'song' || !isObj(raw.comp)) throw new Error(bad);
+    if (raw.v !== 1) throw new Error('That song comes from a newer version of Riff City, so this version cannot open it.');
+    const r = repairComp(raw.comp);
+    return { comp: r.comp, fixed: r.fixed, title: typeof raw.title === 'string' ? raw.title.slice(0, 40) : '' };
+  };
+
   store.repairComp = repairComp;
   store.repairV1 = repairV1;
   store.repairV2 = repairV2;

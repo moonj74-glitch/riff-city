@@ -127,7 +127,7 @@
     { id: 'five-pin', label: '5/4 pin', unlockCase2: true },
     { id: 'visor', label: 'Arcade visor', unlockArcade: 6 },
     { id: 'gold-phones', label: 'Gold headphones', unlockArcade: 20 },
-    { id: 'neon-shades', label: 'Neon shades', unlockArcade: RC.arcade.LEVELS.length },
+    { id: 'neon-shades', label: 'Neon shades', unlockArcade: 39 },   // fixed: levels added in 1.8 must not re-lock earned shades
   ];
 
   const CHEST = ['star', 'record-pin', 'five-pin'];   // pins drawn on the shirt, not the head

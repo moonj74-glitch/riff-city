@@ -38,3 +38,10 @@ All three chats have the installed VG WORKFLOWv2. Source/hash checks during setu
 - Playable entry on this branch: `dist/standalone/index.html`.
 - 1.7.2 (same branch): arcade goals before the work on phones. Build `1.7.2+c07539ce`: unit 74/74,
   browser 74/74 (headless Chromium). No device or human playtest.
+
+## 1.8.0 on Jason's computer (2026-11-21)
+
+- Development moved from the cloud session to a local clone (RCv35/RCv36). Jason asked for the planned levels and features; GPT owner chat ranked them (RCv39).
+- Built: five 6/8 and 7/8 levels, four key levels, Studio song codes, printable teacher guide. Bell-pattern level held (needs a sourced transcription). Build `1.8.0+c9297170`.
+- Tests: unit 79/79; browser 77/79 on a busy PC, the two timing failures passed on rerun (15/15). No device, Safari, listening or human playtest.
+- Committed locally on `claude/riff-city-1.8-polish`; not pushed, merged or published. Holds unchanged.
