@@ -18,7 +18,7 @@
       notes: ['On the tour, Brubeck heard street musicians playing a rhythm counted in nine.',
         'He later built "Blue Rondo à la Turk" on that rhythm. It opens the quartet\'s 1959 album Time Out.'],
       source: 'Brubeck described this in interviews (University of the Pacific, Brubeck Oral History Project).',
-      refs: ['wiki_bluerondo', 'pacific_turkey'],
+      refs: ['wiki_bluerondo', 'pacific_turkey', 'brubeck_tour1958'],
     },
     take5: {
       id: 'take5', kind: 'recording', where: 'crate', short: 'the "Take Five" card (1959)',

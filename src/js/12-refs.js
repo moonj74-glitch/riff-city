@@ -5,8 +5,9 @@
   RC.REFS = {
     loc_takefive: { title: 'Song Stories: Time Out for "Take Five"', pub: 'Library of Congress, NLS Music Notes, May 2020', url: 'https://blogs.loc.gov/nls-music-notes/2020/05/song-stories-time-out-for-take-five/' },
     wiki_takefive: { title: 'Take Five', pub: 'Wikipedia (recording date, writer, chart position)', url: 'https://en.wikipedia.org/wiki/Take_Five' },
-    wiki_timeout: { title: 'Time Out (album)', pub: 'Wikipedia (sessions, National Recording Registry 2005)', url: 'https://en.wikipedia.org/wiki/Time_Out_(album)' },
+    wiki_timeout: { title: 'Time Out (album)', pub: 'Wikipedia (sessions, National Recording Registry 2005)', url: 'https://en.wikipedia.org/wiki/Time_Out_(Dave_Brubeck_Quartet_album)' },
     wiki_bluerondo: { title: 'Blue Rondo à la Turk', pub: 'Wikipedia (the 1958 Istanbul story, 2+2+2+3)', url: 'https://en.wikipedia.org/wiki/Blue_Rondo_%C3%A0_la_Turk' },
+    brubeck_tour1958: { title: '1958 State Department Tour (itinerary: Istanbul, March 26, 1958)', pub: 'The Brubeck Collection', url: 'https://www.brubeckcollection.org/Detail/occurrences/1832' },
     pacific_turkey: { title: 'Dave and Iola Brubeck on jam sessions in India and Turkey in 1958', pub: 'Brubeck Oral History Project, University of the Pacific', url: 'https://scholarlycommons.pacific.edu/bohp/9' },
     pacific_band: { title: 'Dave Brubeck on the challenges of having an integrated band', pub: 'Brubeck Oral History Project, University of the Pacific', url: 'https://scholarlycommons.pacific.edu/bohp/26' },
     daedalus_klotz: { title: 'Dave Brubeck\'s Southern Strategy (Kelsey A. K. Klotz)', pub: 'Daedalus, American Academy of Arts & Sciences', url: 'https://www.amacad.org/publication/daedalus/dave-brubecks-southern-strategy' },

@@ -1,3 +1,20 @@
+# RIFF CITY — HANDOFF 15 (1.8.1)
+
+Bug fixes from a read-only audit, before Jason's playtest (details in CHANGELOG 1.8.1). Changed:
+`04-storage.js` (undo slot `riffcity.undo.v2`, stale-tab guard via the `known` save text,
+mode `stale`), `03-requirements.js` and `14-m2-rooftop.js` (octaves), mission `owns` (bpm),
+`24-arcade.js` (Next), `09-editors.js` (keys behind dialogs), `20-app.js` (Studio tab, kicks,
+title state, erase text), `12-refs.js`, `03c-case2.js` (sources). Not changed: save schema,
+missions' content, holds. Audit items not done: none of the confirmed ones are left; the Crate
+Lane UI and some arcade builders were only skimmed by the audit.
+
+Four-venue plan (RCv47) is still waiting for Jason's playtest confirmation. Note for step 1: In the
+Studio's adapter was designed for 1.4.1 and needs a `venues` save slice (a schema change with
+migration), a wardrobe list (the city has one accessory) and a song list (the city has one
+Studio song).
+
+---
+
 # RIFF CITY — HANDOFF 14 (1.8.0)
 
 Development moved to a local clone on Jason's computer (RIFF-CITY-HANDOFF.md, RCv35). Jason asked

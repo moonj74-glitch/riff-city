@@ -19,6 +19,8 @@
     RC.bus.emit('saved', ok);
   };
   app.save = RC.util.debounce(app.saveNow, 400);
+  // After the music is swapped (restore, song import, erase), beat loops must use the new kick sounds.
+  const resyncKicks = () => { if (RC.audio.ctx) RC.audio.syncKicks(app.state.comp.kicks).catch(() => {}); };
   app.settings = () => app.state.settings;
   app.setSetting = (k, v) => {
     app.state.settings[k] = v;
@@ -101,12 +103,13 @@
     start.addEventListener('click', () => {
       start.disabled = true;
       start.textContent = 'Tuning up…';
+      // Read app.state now, not the title's st: a recovery choice may have replaced it (1.8.1).
       RC.audio.init().then(() => {
-        RC.audio.setVolume(st.settings.volume);
-        RC.audio.setMuted(st.settings.muted);
-        return RC.audio.syncKicks(st.comp.kicks);
+        RC.audio.setVolume(app.state.settings.volume);
+        RC.audio.setMuted(app.state.settings.muted);
+        return RC.audio.syncKicks(app.state.comp.kicks);
       }).then(() => {
-        const firstRun = !st.avatarChosen;
+        const firstRun = !app.state.avatarChosen;
         app.go(hotData && hotData.screen && hotData.screen !== 'title' ? hotData.screen : 'map', hotData && hotData.params);
         hotData = null;
         if (firstRun) showAvatar(true);
@@ -434,7 +437,10 @@
       const percOpts = [['shaker', 'Shaker'], ['cowbell', 'Cowbell']].concat(FOUND.filter((f) => st.progress.found.includes(f.id)).map((f) => [f.voice, f.id[0].toUpperCase() + f.id.slice(1) + ' (found)']));
       const percSel = h('select', { id: 'perc-voice', onchange: (e) => { c.percVoice = e.target.value; app.save(); } }, percOpts.map(([v, l]) => h('option', { value: v, selected: c.percVoice === v }, l)));
       const draw = () => {
+        // disposeAll also ends the banner dancers and the old play button: stop the music and start the dancers again (1.8.1).
+        tr.stop();
         RC.runner.disposeAll();
+        if (studioFigs) own(RC.react.crowd(studioFigs));
         clear(holder);
         const p = ed.drumPanel(ctx, { title: 'Pattern ' + target, rows, perc: () => c.percVoice, get: () => c.patterns[target], set: (v) => { c.patterns[target] = v; } });
         own(p);
@@ -545,6 +551,7 @@
       if (!store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
       app.state.comp = res.comp;
       const saved = store.save(app.state);
+      resyncKicks();
       RC.ui.toast(saved ? 'The song is now in your Studio.' : 'The song is in your Studio, but it is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
       app.go('studio');
     });
@@ -576,6 +583,7 @@
     }
     app.state = next;
     const saved = store.save(app.state);
+    resyncKicks();
     RC.ui.toast(saved ? opts.done : opts.done + ' It is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
     app.go('map');
     return true;
@@ -646,11 +654,14 @@
     const eraseBtn = h('button.btn.small.danger', { type: 'button', disabled: true, onclick: () => {
       if (eraseIn.value.trim().toUpperCase() !== 'ERASE') return;
       if (store.canWrite() && !store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your save, so nothing was erased.', 'warn'); return; }
+      const saving = store.canWrite();
       store.clearSave();
       app.state = M.newState();
       app.saveNow();
+      resyncKicks();
       RC.ui.closeDialog();
-      RC.ui.toast('Everything was erased. Starting fresh. Settings > Restore previous save can undo this.');
+      RC.ui.toast(saving ? 'Everything was erased. Starting fresh. Settings > Restore previous save can undo this.'
+        : 'Starting fresh for this visit. Riff City is not saving right now, so nothing saved on this device was changed.');
       app.go('map');
     } }, 'Erase everything');
     eraseIn.addEventListener('input', () => { eraseBtn.disabled = eraseIn.value.trim().toUpperCase() !== 'ERASE'; });

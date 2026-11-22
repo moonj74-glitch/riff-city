@@ -146,7 +146,7 @@
     mentor: 'sam',
     scene: 'studio',
     crowd: 2,
-    owns: ['kicks', 'song', 'melodyInstrument'],
+    owns: ['kicks', 'song', 'melodyInstrument', 'bpm'],   // bpm: the step's tempo slider is kept (1.8.1)
     prepare(comp) { if (!comp.song) comp.song = M.draftSong(); },
     summary: 'Timbre, synthesis and the TR-808, a kick\'s decay, dynamics, texture, sections and the full arrangement.',
     outro: 'Your whole song is arranged: intro to outro, soft to loud, thin to thick. The festival is next.',

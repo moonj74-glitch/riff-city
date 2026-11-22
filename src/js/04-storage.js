@@ -12,7 +12,7 @@
   const { clone } = RC.util;
 
   const V1 = { KEY: 'riffcity.save.v1', BACKUP: 'riffcity.backup.v1', CORRUPT: 'riffcity.corrupt.v1' };
-  const V2 = { KEY: 'riffcity.save.v2', BACKUP: 'riffcity.backup.v2', RECOVERY: 'riffcity.recovery.v2', MIGRATION: 'riffcity.migration.v2', STARTED: 'riffcity.v2.started' };
+  const V2 = { KEY: 'riffcity.save.v2', BACKUP: 'riffcity.backup.v2', RECOVERY: 'riffcity.recovery.v2', MIGRATION: 'riffcity.migration.v2', STARTED: 'riffcity.v2.started', UNDO: 'riffcity.undo.v2' };
   const CODE1 = 'RIFFCITY1:';
   const CODE2 = 'RIFFCITY2:';
   const MIGRATION_SLOTS = 3;
@@ -201,6 +201,7 @@
     if (store.mode === 'future') return 'Your saved progress comes from a newer version of Riff City. This version cannot open it and will not change it. You can play here, but nothing will be saved.';
     if (store.mode === 'damaged') return 'Your save could not be read. Choose what to do in the message on the title screen. Until then nothing is saved.';
     if (store.mode === 'unprotected') return 'Riff City could not keep a safe copy of your original save, so it is not saving anything over it. Free up browser storage and reload the page.';
+    if (store.mode === 'stale') return 'Riff City was saved in another tab or window, so this page has stopped saving to keep that progress safe. Reload this page to continue from there.';
     if (store.lastError) return store.lastError;
     if (store.lastSavedAt) return 'Saved on this device at ' + new Date(store.lastSavedAt).toLocaleTimeString() + '.';
     return 'Progress saves on this device automatically.';
@@ -308,6 +309,12 @@
     return state;
   };
 
+  // The exact save text this page last read or wrote (undefined until the first load), so a save
+  // made by another tab of this version in the meantime is never overwritten (1.8.1).
+  let known;
+  const loadSave = store.load;
+  store.load = () => { const st = loadSave(); known = get(V2.KEY); return st; };
+
   let lastBackupAt = 0;
   // Write the state as the v2 save. Returns true only when the browser accepted it.
   store.write = (state) => {
@@ -323,9 +330,11 @@
         try { raw = JSON.parse(prev); } catch (e) { raw = null; }
         if (classify(raw) === 'future') { store.mode = 'future'; store.lastError = store.status(); return false; }
       }
+      if (known !== undefined && prev !== known) { store.mode = 'stale'; store.lastError = store.status(); return false; }
       // Keep a rolling backup of the previous good save, refreshed at most once a minute.
       if (prev && prev !== text && Date.now() - lastBackupAt > 60000) { set(V2.BACKUP, prev); lastBackupAt = Date.now(); }
       set(V2.KEY, text);
+      known = text;
       if (!get(V2.STARTED)) set(V2.STARTED, String(Date.now()));
       store.lastSavedAt = Date.now();
       store.lastError = '';
@@ -339,33 +348,32 @@
     state.updatedAt = Date.now();
     return store.write(state);
   };
-  // Copy the current save to the backup slot before a risky change. Returns true on success.
+  // Copy the current save aside before a risky change. Returns true on success. The copy also goes
+  // to the undo slot, which the once-a-minute rolling backup never overwrites (1.8.1), so
+  // "Restore previous save" still undoes the change later.
   store.backupBeforeRisk = (state) => {
     if (!store.canWrite()) return false;
     try {
-      const prev = get(V2.KEY);
-      set(V2.BACKUP, prev || JSON.stringify(state));
+      const copy = get(V2.KEY) || JSON.stringify(state);
+      set(V2.BACKUP, copy);
+      set(V2.UNDO, copy);
       lastBackupAt = Date.now();
       return true;
     } catch (e) { return false; }
   };
-  store.hasBackup = () => {
-    if (!store.available) return false;
-    const b = get(V2.BACKUP);
-    return Boolean(b) && readText(b, false).kind === 'v2';
-  };
+  // The previous save: the undo copy from the last risky change if there is one, else the rolling backup.
+  const previousText = () => [get(V2.UNDO), get(V2.BACKUP)].find((t) => t && readText(t, false).kind === 'v2') || null;
+  store.hasBackup = () => store.available && Boolean(previousText());
   store.loadBackup = () => {
-    const b = get(V2.BACKUP);
-    if (!b) return null;
-    const r = readText(b, false);
-    return r.kind === 'v2' ? r.state : null;
+    const t = previousText();
+    return t ? readText(t, false).state : null;
   };
   // Leave damaged/unprotected modes once the player has chosen what to do.
   store.resolveRecovery = () => { store.mode = 'normal'; store.recovery = null; };
   // Erase the current save but keep the backup, so an erase can still be undone.
   store.clearSave = () => {
     if (!store.canWrite()) return false;
-    try { ls().removeItem(V2.KEY); return true; } catch (e) { return false; }
+    try { ls().removeItem(V2.KEY); known = null; return true; } catch (e) { return false; }
   };
 
   // ---------- Save codes and backup files ----------

@@ -434,3 +434,60 @@ test('1.8 song codes: round trip one composition, reject damaged or wrong codes,
   assert.deepEqual(plain(bad.comp.progression), ['C', 'C', 'C', 'C'], 'D is not a Rig chord');
   assert.ok(bad.fixed >= 3);
 });
+// ---------- 1.8.1 ----------
+test('1.8.1: the undo copy from a risky change survives later rolling backups', () => {
+  let clock = 1000000;
+  const FakeDate = class extends Date { static now() { return clock; } };
+  const ls = memoryStorage();
+  const RC = loadRC({ localStorage: ls, Date: FakeDate });
+  const S = RC.store;
+  const st = S.load();
+  st.comp.bpm = 77; assert.ok(S.save(st));
+  clock += 61000; st.comp.bpm = 78; assert.ok(S.save(st));
+  assert.ok(S.backupBeforeRisk(st), 'copy before importing a friend\'s song');
+  st.comp.bpm = 111; assert.ok(S.save(st));
+  for (let i = 0; i < 3; i++) { clock += 61000; st.comp.bpm = 112 + i; assert.ok(S.save(st)); }
+  assert.equal(JSON.parse(ls.getItem('riffcity.backup.v2')).comp.bpm, 113, 'the rolling backup moved on');
+  assert.equal(S.loadBackup().comp.bpm, 78, '"Restore previous save" still gives the song from before the change');
+});
+
+test('1.8.1: a page never overwrites a save made by another tab of this version', () => {
+  const ls = memoryStorage();
+  const tabA = loadRC({ localStorage: ls });
+  const a = tabA.store.load();
+  a.comp.bpm = 90; assert.ok(tabA.store.save(a));
+  const tabB = loadRC({ localStorage: ls });
+  const b = tabB.store.load();
+  b.progress.done.block = 5; assert.ok(tabB.store.save(b), 'tab B saves its newer progress');
+  const newer = ls.getItem('riffcity.save.v2');
+  a.comp.bpm = 91;
+  assert.equal(tabA.store.save(a), false, 'stale tab A is refused (for example when it closes)');
+  assert.equal(tabA.store.mode, 'stale');
+  assert.match(tabA.store.status(), /another tab/);
+  assert.equal(ls.getItem('riffcity.save.v2'), newer, 'tab B\'s progress is untouched');
+  b.progress.done.rooftop = 6; assert.ok(tabB.store.save(b), 'the current tab keeps saving');
+});
+test('1.8.1 (Vibe RCv50 check): a stale tab cannot erase the newer save, and restoring the undo copy is itself undoable', () => {
+  const ls = memoryStorage();
+  const tabA = loadRC({ localStorage: ls });
+  const a = tabA.store.load(); assert.ok(tabA.store.save(a));
+  const tabB = loadRC({ localStorage: ls });
+  const b = tabB.store.load(); b.progress.done.block = 5; assert.ok(tabB.store.save(b));
+  const newer = ls.getItem('riffcity.save.v2');
+  assert.equal(tabA.store.save(a), false);
+  assert.equal(tabA.store.clearSave(), false, 'erase is refused in the stale tab');
+  assert.equal(ls.getItem('riffcity.save.v2'), newer, 'the newer save is still there');
+
+  // In tab B: a song import keeps an undo copy; later the player restores it (replaceState does
+  // backupBeforeRisk on the current state, then saves the restored one), and can switch back.
+  b.comp.bpm = 80; assert.ok(tabB.store.save(b));
+  assert.ok(tabB.store.backupBeforeRisk(b));
+  b.comp.bpm = 120; b.progress.done.rooftop = 7; assert.ok(tabB.store.save(b));   // imported song plus later progress
+  const old = tabB.store.loadBackup();
+  assert.equal(old.comp.bpm, 80);
+  assert.ok(tabB.store.backupBeforeRisk(b));
+  assert.ok(tabB.store.save(old));
+  const back = tabB.store.loadBackup();
+  assert.equal(back.comp.bpm, 120, 'the later state is the new previous save');
+  assert.equal(back.progress.done.rooftop, 7, 'nothing from the later play is lost');
+});

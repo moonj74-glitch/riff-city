@@ -131,6 +131,14 @@ used and educational availability does not grant reuse rights.
 
 ## Crate Lane — Counting in Five (new in 1.5.0)
 
+**Checked on 2026-11-22 (1.8.1):** every linked page was opened and read. The claims below are
+supported by the pages listed, with these notes: the Time Out link was fixed (it opened a
+disambiguation page; it now points to "Time Out (Dave Brubeck Quartet album)", which gives the
+three session dates, Columbia's 30th Street Studio, the 2005 National Recording Registry entry and
+the track order); "March 1958" is now sourced to the Brubeck Collection's tour itinerary; Klotz
+gives 22 schools and the oral-history interviewer gives 23 of 25 dates, which the game already
+shows as a disagreement. The 1960 card's wording for ages 12 to 15 still needs a person's look.
+
 How these were checked: the build environment could not open the pages (Wikipedia, loc.gov and
 blogs.loc.gov did not resolve). Each claim was checked against web search results that quote or
 summarize the listed pages, as for the first case. **A person should open each link and confirm
@@ -152,7 +160,7 @@ research and needs the independent check the project uses for history text.
 | Time Out was added to the National Recording Registry in 2005. | wiki_timeout (citing the Library of Congress) | Search results agree. The Registry page itself was not opened. |
 | Released again as a single in May 1961, it reached No. 25 on the Billboard Hot 100 (October 9, 1961). | wiki_takefive | From search excerpts of Wikipedia; the Billboard chart itself was not seen. |
 | *Attributed:* "often described as the first jazz single to sell a million copies." | wiki_takefive | Widely repeated; no certification record was seen, so the game attributes it. |
-| In March 1958, on a U.S. State Department tour, Brubeck heard street musicians in Istanbul playing a rhythm in nine, grouped 2 + 2 + 2 + 3; he later built "Blue Rondo à la Turk" on it, the opening track of Time Out. | wiki_bluerondo, pacific_turkey | Brubeck's own account; details of the story (who said what) vary, so the game keeps to what he heard. |
+| In March 1958, on a U.S. State Department tour, Brubeck heard street musicians in Istanbul playing a rhythm in nine, grouped 2 + 2 + 2 + 3; he later built "Blue Rondo à la Turk" on it, the opening track of Time Out. | wiki_bluerondo, pacific_turkey, brubeck_tour1958, wiki_timeout | Brubeck's own account; details of the story (who said what) vary, so the game keeps to what he heard. March 1958: the Brubeck Collection itinerary lists Istanbul on March 26, 1958 (added in 1.8.1). Opening track: Time Out track listing. The piece itself alternates three 2+2+2+3 bars with a 3+3+3 bar; the game names only the 2+2+2+3 grouping Brubeck described. |
 | Paul Desmond (alto saxophone), Dave Brubeck (piano), Eugene Wright (bass), Joe Morello (drums). | wiki_takefive, wiki_timeout | Standard. |
 | In 1960 the quartet had a 25-date college tour in the South; most of the schools refused to let the band play with Eugene Wright, who was Black; Brubeck would not replace him and those concerts were cancelled. | daedalus_klotz, pacific_band | Core story agreed. |
 | *Where sources differ:* 22 or 23 cancelled concerts. | daedalus_klotz and other accounts seen in search | Shown as a disagreement. |

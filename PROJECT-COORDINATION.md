@@ -47,3 +47,9 @@ All three chats have the installed VG WORKFLOWv2. Source/hash checks during setu
 - Vibe independent review (RCv41/RCv42): two fixes applied (honest backup wording when storage is not writable; clearer 6/8-7/8 goal label); two findings checked and not bugs (steps are bar-relative; 39 was the 1.7.2 level count). Build `1.8.0+8f109a8f`: unit 79/79, browser 80/80.
 - GPT RCv44: 1.8.0 is feature-complete for the playtest; song import must never replace without a recoverable copy. Done: listen-only when the browser is not saving; current song saved and copied before replacing; e2e test restores it. Playtest candidate `1.8.0+285104de`: unit 79/79, 1.8 browser tests 6/6, save tests 10/10 (full browser suite not rerun on this build).
 - Committed locally on `claude/riff-city-1.8-polish`; not pushed, merged or published. Holds unchanged.
+
+## 1.8.1 bug fixes (2026-11-22)
+
+- Jason: "Fix them now" after a read-only audit (RCv48). Fixed: undo copy overwritten by the rolling backup; stale second tab overwriting newer progress; Rooftop octave checks; tempo kept in three missions; arcade Next; keys behind dialogs; Studio Beats tab; kick resync; erase message; Time Out link; March 1958 source.
+- Vibe check RCv49/RCv50: verdict "fix first" on two findings; both checked and shown not to be bugs by unit tests (see docs/TESTING.md). One comment added.
+- Build `1.8.1+725c6738`: unit 83/83; browser 81/81 on `1.8.1+5a93869d` (comment-only difference), 1.8 browser tests 7/7 on the final build. Committed locally; not pushed. Four-venue plan still waits for Jason's playtest confirmation.

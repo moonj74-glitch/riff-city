@@ -114,3 +114,9 @@ test('kick design and song structure', () => {
   const flat = [S('intro', 2, ['chords'], 'p'), S('verse', 4, ['drums', 'bass'], 'f'), S('chorus', 4, ['drums', 'bass'], 'f'), S('outro', 2, ['chords'], 'p')];
   assert.equal(req.song(flat).find((x) => x.id === 'contrast').met, false);
 });
+
+test('1.8.1: the answer may start with the call\'s two notes in another octave, as the hint names them', () => {
+  const call = M.CALL;
+  assert.equal(met(req.response(call, [76, 67, 72, null, 69, 67, 60, null])), true, 'E5 then G4 is "E then G"');
+  assert.equal(met(req.response(call, [64, 69, 72, null, 69, 67, 60, null])), false, 'E then A is not');
+});

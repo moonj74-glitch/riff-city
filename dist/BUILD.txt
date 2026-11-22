@@ -1,3 +1,3 @@
-Riff City 1.8.0+285104de
-Built 2026-11-21T16:58:36.946Z
+Riff City 1.8.1+725c6738
+Built 2026-11-22T15:19:58.699Z
 Files: 00-core.js, 01-theory.js, 02-model.js, 03-requirements.js, 03a-case.js, 03b-arcade.js, 03c-case2.js, 04-storage.js, 05-audio.js, 06-transport.js, 07-sources.js, 08-ui.js, 09-editors.js, 10-react.js, 11-runner.js, 12-refs.js, 13-m1-block.js, 14-m2-rooftop.js, 15-m3-laundromat.js, 16-m4-junction.js, 17-m5-studio.js, 18-m6-festival.js, 19-practice.js, 20-app.js, 21-town-art.js, 22-town.js, 23-map-art.js, 24-arcade.js, 25-story.js, 26-install.js

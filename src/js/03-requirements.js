@@ -57,7 +57,8 @@
     const r = T.melodyNotes(resp);
     let leap = false;
     for (let i = 1; i < r.length; i++) if (T.moveKind(r[i - 1], r[i]) === 'leap') leap = true;
-    const startSame = r.length >= 2 && r[0] === c[0] && r[1] === c[1];
+    // Same letters in any octave, as the hint names them (1.8.1).
+    const startSame = r.length >= 2 && T.pc(r[0]) === T.pc(c[0]) && T.pc(r[1]) === T.pc(c[1]);
     const endDiff = r.length > 0 && r[r.length - 1] !== c[c.length - 1];
     return [
       item('count', 'At least 4 notes in your answer', r.length >= 4, 'Your answer has ' + r.length + ' note' + (r.length === 1 ? '' : 's') + '.'),

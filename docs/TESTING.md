@@ -1,3 +1,25 @@
+# Riff City v1.8.1 — testing record
+
+Run on 2026-11-22 on Jason's PC (Windows 11, Node 26.13.1, Playwright 1.65.1 headless Chromium),
+other sessions loading the CPU (about 77%).
+
+```
+node --test --test-concurrency=1 "tests/e2e/*.test.mjs"    # build 1.8.1+5a93869d: tests 81, pass 81, fail 0 (about 5.5 min)
+node tools/build.mjs                                       # final: Built Riff City 1.8.1+725c6738 (adds one code comment only)
+node --test "tests/unit/*.test.mjs"                        # final build: tests 83, pass 83, fail 0
+node --test --test-concurrency=1 "tests/e2e/features18.test.mjs"   # final build: tests 7, pass 7, fail 0
+```
+
+New unit tests: the undo copy survives rolling backups (fake clock, 3 minutes of saves); a stale
+tab is refused and the newer save is untouched; a stale tab cannot erase it; restoring the undo
+copy can itself be undone with no later progress lost; "Answer the call" accepts E5 then G4. New
+browser test: "Next" after Four on the Floor (before Block Party) leads to an open level.
+Vibe's review (RCv49/RCv50) raised two medium findings that these tests show are not bugs
+(clearSave already refuses in a stale tab; the undo copy is meant to be the pre-change state and
+restoring it is reversible). Not covered: real devices, Safari, listening, fun.
+
+---
+
 # Riff City v1.8.0 — testing record
 
 **Playtest candidate `1.8.0+285104de`** (GPT RCv44: no song replacement without a recoverable

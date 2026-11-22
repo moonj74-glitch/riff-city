@@ -1,6 +1,6 @@
 {
   "name": "riff-city",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "description": "Riff City: a browser music game teaching rhythm, melody, harmony, meter, sound and music history.",
   "type": "module",

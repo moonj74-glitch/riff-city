@@ -312,7 +312,8 @@
           earNote = h('p.ear-note', h('b', 'Cleared with the pictures. '), 'That shows you can read it. To earn 🎧 for hearing it, play again with sound on and without "Show me".');
         }
       }
-      const next = peers[idx + 1] || A.LEVELS.find((l) => !st.arcade.done[l.id] && A.isOpen(st, l));
+      // Only offer a level that is open; a locked one would bounce back to the lobby (1.8.1).
+      const next = peers.slice(idx + 1).find((l) => A.isOpen(st, l)) || A.LEVELS.find((l) => !st.arcade.done[l.id] && A.isOpen(st, l));
       renderClear(h('div.clear-card', h('p.clear-pow', { 'aria-hidden': 'true' }, 'LEVEL CLEAR!'),
         h('p', h('b', (first ? 'Level cleared: ' : 'Cleared again: ') + lv.title + '.'), ' ' + A.doneCount(st.arcade) + ' of ' + A.LEVELS.length + ' levels cleared.'),
         earNote,

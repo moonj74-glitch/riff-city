@@ -180,3 +180,23 @@ test('teacher guide: opens from About, prints only the guide, and holds no playe
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test('1.8.1: "Next" after a free level skips levels that are still locked', { timeout: 60000 }, async () => {
+  const { page, errors } = await open(browser);
+  await startMusic(page);
+  await page.evaluate(() => RC.app.go('arcade', { level: 'four-floor' }));
+  await page.waitForSelector('.level-screen .stepgrid');
+  for (const s of [0, 4, 8, 12]) await page.click(`.level-screen button.cell[data-row="0"][data-step="${s}"]`);
+  for (const s of [2, 6, 10, 14]) await page.click(`.level-screen button.cell[data-row="3"][data-step="${s}"]`);
+  await page.waitForSelector('.clear-card');
+  const next = await page.$('.clear-card .btn.primary');
+  assert.ok(next, 'a Next button is offered');
+  const target = await page.evaluate(() => { const b = document.querySelector('.clear-card .btn.primary'); return b.textContent.replace('Next: ', ''); });
+  const open18 = await page.evaluate((t) => { const lv = RC.arcade.LEVELS.find((l) => l.title === t); return Boolean(lv && RC.arcade.isOpen(RC.app.state, lv)); }, target);
+  assert.ok(open18, 'Next leads to an open level, not ' + target);
+  await next.click();
+  await page.waitForSelector('.level-screen .arcade-title');
+  assert.equal(await page.textContent('.level-screen .arcade-title'), target);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

@@ -68,7 +68,7 @@
     mentor: 'rosa',
     scene: 'rooftop',
     crowd: 3,
-    owns: ['melody'],
+    owns: ['melody', 'bpm'],   // bpm: the step's tempo slider is kept (1.8.1)
     summary: 'Pitch, steps and leaps, note names, the staff, phrases and call and response.',
     outro: 'Rosa called and you answered. Your melody now floats over the rooftop.',
     learned: ['Heard whether a melody moves up or down', 'Found notes by name on a keyboard and saw them on a staff',
@@ -114,15 +114,18 @@
           const drawStaff = () => { clear(staffBox); staffBox.appendChild(staffOf(played.length ? played.slice(-6) : [60], { width: 420, aria: 'The notes you played' })); };
           const showTask = () => {
             if (ctx.data.found >= targets.length) { prompt.textContent = 'All found. C, E, G and A.'; return; }
-            prompt.textContent = 'Find ' + T.letter(targets[ctx.data.found]) + (ctx.data.found === 0 ? ' (the C in the middle of this keyboard, called middle C)' : '');
+            prompt.textContent = 'Find ' + T.letter(targets[ctx.data.found]) + (ctx.data.found === 0 ? ' (middle C: the first key on the left of this keyboard)' : ' (any ' + T.letter(targets[ctx.data.found]) + ' on the keyboard)');
           };
           const kb = ed.Keyboard({ lo: 60, hi: 76, label: 'Keyboard', labels: () => RC.app.settings().labels, onPress: (m) => {
             RC.audio.preview({ kind: 'note', inst: 'keys', midi: m, len: 3 }, 0.2);
             played.push(m); drawStaff();
             if (ctx.data.found >= targets.length) return;
             const want = targets[ctx.data.found];
-            if (m === want) { ctx.data.found++; fb.textContent = 'Yes, that\'s ' + T.letter(m) + '.'; ctx.refresh(); }
-            else fb.textContent = 'That\'s ' + T.name(m).replace(/\d/, '') + '. Keep looking for ' + T.letter(want) + '.';
+            // Middle C must be that exact key; after it, any octave of the letter counts (1.8.1).
+            const sameLetter = T.pc(m) === T.pc(want);
+            if (ctx.data.found === 0 ? m === want : sameLetter) { ctx.data.found++; fb.textContent = 'Yes, that\'s ' + T.letter(m) + '.'; ctx.refresh(); }
+            else if (sameLetter) fb.textContent = 'That\'s a C, but a higher one. Middle C is the first key on the left.';   // true while the keyboard starts at middle C (lo: 60)
+            else fb.textContent = 'That\'s ' + T.letter(m) + '. Keep looking for ' + T.letter(want) + '.';
             showTask();
           } });
           const labelToggle = h('label.check', h('input', { type: 'checkbox', checked: RC.app.settings().labels, onchange: (e) => { RC.app.setSetting('labels', e.target.checked); kb.sync(); } }), ' Show note names on the keys');
@@ -187,7 +190,7 @@
             if (ctx.data.echoed >= phrases.length) return;
             input.push(m);
             const want = cur();
-            const ok = input.every((x, i) => x === want[i]);
+            const ok = input.every((x, i) => T.pc(x) === T.pc(want[i]));   // same letters in any octave
             if (!ok) { fb.textContent = 'Not quite: you played ' + input.map(T.letter).join(' ') + '. Listen again and start over.'; input = []; return; }
             if (input.length === want.length) {
               ctx.data.echoed++; input = []; fb.textContent = 'You echoed it: ' + want.map(T.letter).join(' ') + '.';

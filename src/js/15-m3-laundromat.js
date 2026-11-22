@@ -133,7 +133,7 @@
     mentor: 'mo',
     scene: 'laundromat',
     crowd: 3,
-    owns: ['bassLock', 'progression', 'bass'],
+    owns: ['bassLock', 'progression', 'bass', 'bpm'],   // bpm: the steps' tempo sliders are kept (1.8.1)
     summary: 'The bass line\'s job, triads, chord changes, the tonic, a chord progression and a bass line that grounds it.',
     outro: 'Your chords hold the melody up and your bass ties them to the drums. The laundromat hums along.',
     learned: ['Heard what a bass line adds and locked one with your kick', 'Built C, F, G and A minor triads and named major or minor',

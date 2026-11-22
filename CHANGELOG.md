@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.8.1 — 2026-11-22 (bug fixes before the playtest; not published)
+
+Fixes from a read-only audit of the whole game, at Jason's request ("Fix them now"). Save
+format unchanged (schema 5); one new side key, `riffcity.undo.v2`, holds the undo copy.
+
+- **"Restore previous save" really undoes a risky change.** A song import, a restore or an erase
+  keeps its copy in an undo slot that the once-a-minute rolling backup never overwrites. Before,
+  any save more than a minute later replaced that copy, so the old song or progress could be lost.
+- **A second tab can no longer overwrite newer progress.** If another tab of this version saved
+  after this page last read or wrote the save, this page stops saving and says to reload.
+- **Rooftop Reply accepts the right notes in any octave**: "Names on the keys" (after middle C,
+  any octave of the named letter counts; middle C itself is described as the first key on the
+  left, which it is), "Echo me", and the first two notes of "Answer the call".
+- **Tempo changes in Rooftop Reply, Bass and Harmony and Studio Time are kept** (they were
+  dropped when the mission finished).
+- **Arcade "Next"** only offers a level that is open (it could send you to a locked level and
+  back to the lobby).
+- **Computer-key notes** no longer play into a keyboard hidden behind an open dialog.
+- **Studio Beats tab**: the dancers keep dancing, and switching Pattern A/B stops the music so the
+  play button is right.
+- **Kick sounds** follow a restored save, an imported song or an erase; the title screen uses the
+  save chosen after a damaged-save choice (it used the old one).
+- **"Erase everything"** says the truth when the browser is not saving.
+- **Sources**: the Time Out link opened a Wikipedia disambiguation page and now points to the album
+  article; the Istanbul card's "March 1958" is sourced to the Brubeck Collection tour itinerary.
+  All Counting in Five links were opened and checked (docs/SOURCES.md).
+
 ## 1.8.0 — 2026-11-21 (planned features, built on Jason's computer; not published)
 
 Built on 1.7.2 (build `1.7.2+c07539ce`). Scope ranked by the GPT owner chat (RCv39) after Jason

@@ -988,8 +988,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
 (function (RC) {
   'use strict';
 
-  RC.VERSION = '1.8.0';
-  RC.BUILD = '1.8.0+285104de';
+  RC.VERSION = '1.8.1';
+  RC.BUILD = '1.8.1+725c6738';
 
   const util = {
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
@@ -1379,7 +1379,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     const r = T.melodyNotes(resp);
     let leap = false;
     for (let i = 1; i < r.length; i++) if (T.moveKind(r[i - 1], r[i]) === 'leap') leap = true;
-    const startSame = r.length >= 2 && r[0] === c[0] && r[1] === c[1];
+    // Same letters in any octave, as the hint names them (1.8.1).
+    const startSame = r.length >= 2 && T.pc(r[0]) === T.pc(c[0]) && T.pc(r[1]) === T.pc(c[1]);
     const endDiff = r.length > 0 && r[r.length - 1] !== c[c.length - 1];
     return [
       item('count', 'At least 4 notes in your answer', r.length >= 4, 'Your answer has ' + r.length + ' note' + (r.length === 1 ? '' : 's') + '.'),
@@ -2567,7 +2568,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       notes: ['On the tour, Brubeck heard street musicians playing a rhythm counted in nine.',
         'He later built "Blue Rondo à la Turk" on that rhythm. It opens the quartet\'s 1959 album Time Out.'],
       source: 'Brubeck described this in interviews (University of the Pacific, Brubeck Oral History Project).',
-      refs: ['wiki_bluerondo', 'pacific_turkey'],
+      refs: ['wiki_bluerondo', 'pacific_turkey', 'brubeck_tour1958'],
     },
     take5: {
       id: 'take5', kind: 'recording', where: 'crate', short: 'the "Take Five" card (1959)',
@@ -2825,7 +2826,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   const { clone } = RC.util;
 
   const V1 = { KEY: 'riffcity.save.v1', BACKUP: 'riffcity.backup.v1', CORRUPT: 'riffcity.corrupt.v1' };
-  const V2 = { KEY: 'riffcity.save.v2', BACKUP: 'riffcity.backup.v2', RECOVERY: 'riffcity.recovery.v2', MIGRATION: 'riffcity.migration.v2', STARTED: 'riffcity.v2.started' };
+  const V2 = { KEY: 'riffcity.save.v2', BACKUP: 'riffcity.backup.v2', RECOVERY: 'riffcity.recovery.v2', MIGRATION: 'riffcity.migration.v2', STARTED: 'riffcity.v2.started', UNDO: 'riffcity.undo.v2' };
   const CODE1 = 'RIFFCITY1:';
   const CODE2 = 'RIFFCITY2:';
   const MIGRATION_SLOTS = 3;
@@ -3014,6 +3015,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     if (store.mode === 'future') return 'Your saved progress comes from a newer version of Riff City. This version cannot open it and will not change it. You can play here, but nothing will be saved.';
     if (store.mode === 'damaged') return 'Your save could not be read. Choose what to do in the message on the title screen. Until then nothing is saved.';
     if (store.mode === 'unprotected') return 'Riff City could not keep a safe copy of your original save, so it is not saving anything over it. Free up browser storage and reload the page.';
+    if (store.mode === 'stale') return 'Riff City was saved in another tab or window, so this page has stopped saving to keep that progress safe. Reload this page to continue from there.';
     if (store.lastError) return store.lastError;
     if (store.lastSavedAt) return 'Saved on this device at ' + new Date(store.lastSavedAt).toLocaleTimeString() + '.';
     return 'Progress saves on this device automatically.';
@@ -3121,6 +3123,12 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     return state;
   };
 
+  // The exact save text this page last read or wrote (undefined until the first load), so a save
+  // made by another tab of this version in the meantime is never overwritten (1.8.1).
+  let known;
+  const loadSave = store.load;
+  store.load = () => { const st = loadSave(); known = get(V2.KEY); return st; };
+
   let lastBackupAt = 0;
   // Write the state as the v2 save. Returns true only when the browser accepted it.
   store.write = (state) => {
@@ -3136,9 +3144,11 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
         try { raw = JSON.parse(prev); } catch (e) { raw = null; }
         if (classify(raw) === 'future') { store.mode = 'future'; store.lastError = store.status(); return false; }
       }
+      if (known !== undefined && prev !== known) { store.mode = 'stale'; store.lastError = store.status(); return false; }
       // Keep a rolling backup of the previous good save, refreshed at most once a minute.
       if (prev && prev !== text && Date.now() - lastBackupAt > 60000) { set(V2.BACKUP, prev); lastBackupAt = Date.now(); }
       set(V2.KEY, text);
+      known = text;
       if (!get(V2.STARTED)) set(V2.STARTED, String(Date.now()));
       store.lastSavedAt = Date.now();
       store.lastError = '';
@@ -3152,33 +3162,32 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     state.updatedAt = Date.now();
     return store.write(state);
   };
-  // Copy the current save to the backup slot before a risky change. Returns true on success.
+  // Copy the current save aside before a risky change. Returns true on success. The copy also goes
+  // to the undo slot, which the once-a-minute rolling backup never overwrites (1.8.1), so
+  // "Restore previous save" still undoes the change later.
   store.backupBeforeRisk = (state) => {
     if (!store.canWrite()) return false;
     try {
-      const prev = get(V2.KEY);
-      set(V2.BACKUP, prev || JSON.stringify(state));
+      const copy = get(V2.KEY) || JSON.stringify(state);
+      set(V2.BACKUP, copy);
+      set(V2.UNDO, copy);
       lastBackupAt = Date.now();
       return true;
     } catch (e) { return false; }
   };
-  store.hasBackup = () => {
-    if (!store.available) return false;
-    const b = get(V2.BACKUP);
-    return Boolean(b) && readText(b, false).kind === 'v2';
-  };
+  // The previous save: the undo copy from the last risky change if there is one, else the rolling backup.
+  const previousText = () => [get(V2.UNDO), get(V2.BACKUP)].find((t) => t && readText(t, false).kind === 'v2') || null;
+  store.hasBackup = () => store.available && Boolean(previousText());
   store.loadBackup = () => {
-    const b = get(V2.BACKUP);
-    if (!b) return null;
-    const r = readText(b, false);
-    return r.kind === 'v2' ? r.state : null;
+    const t = previousText();
+    return t ? readText(t, false).state : null;
   };
   // Leave damaged/unprotected modes once the player has chosen what to do.
   store.resolveRecovery = () => { store.mode = 'normal'; store.recovery = null; };
   // Erase the current save but keep the backup, so an erase can still be undone.
   store.clearSave = () => {
     if (!store.canWrite()) return false;
-    try { ls().removeItem(V2.KEY); return true; } catch (e) { return false; }
+    try { ls().removeItem(V2.KEY); known = null; return true; } catch (e) { return false; }
   };
 
   // ---------- Save codes and backup files ----------
@@ -4772,6 +4781,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       const tag = (e.target && e.target.tagName) || '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
       if (!document.contains(root) || root.offsetParent === null) return;
+      if (document.querySelector('.shade') && !root.closest('.shade')) return;   // a dialog is open over this keyboard
       const off = map[e.key.toLowerCase()];
       if (off === undefined) return;
       const base = o.lo - T.pc(o.lo);
@@ -5414,8 +5424,9 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
   RC.REFS = {
     loc_takefive: { title: 'Song Stories: Time Out for "Take Five"', pub: 'Library of Congress, NLS Music Notes, May 2020', url: 'https://blogs.loc.gov/nls-music-notes/2020/05/song-stories-time-out-for-take-five/' },
     wiki_takefive: { title: 'Take Five', pub: 'Wikipedia (recording date, writer, chart position)', url: 'https://en.wikipedia.org/wiki/Take_Five' },
-    wiki_timeout: { title: 'Time Out (album)', pub: 'Wikipedia (sessions, National Recording Registry 2005)', url: 'https://en.wikipedia.org/wiki/Time_Out_(album)' },
+    wiki_timeout: { title: 'Time Out (album)', pub: 'Wikipedia (sessions, National Recording Registry 2005)', url: 'https://en.wikipedia.org/wiki/Time_Out_(Dave_Brubeck_Quartet_album)' },
     wiki_bluerondo: { title: 'Blue Rondo à la Turk', pub: 'Wikipedia (the 1958 Istanbul story, 2+2+2+3)', url: 'https://en.wikipedia.org/wiki/Blue_Rondo_%C3%A0_la_Turk' },
+    brubeck_tour1958: { title: '1958 State Department Tour (itinerary: Istanbul, March 26, 1958)', pub: 'The Brubeck Collection', url: 'https://www.brubeckcollection.org/Detail/occurrences/1832' },
     pacific_turkey: { title: 'Dave and Iola Brubeck on jam sessions in India and Turkey in 1958', pub: 'Brubeck Oral History Project, University of the Pacific', url: 'https://scholarlycommons.pacific.edu/bohp/9' },
     pacific_band: { title: 'Dave Brubeck on the challenges of having an integrated band', pub: 'Brubeck Oral History Project, University of the Pacific', url: 'https://scholarlycommons.pacific.edu/bohp/26' },
     daedalus_klotz: { title: 'Dave Brubeck\'s Southern Strategy (Kelsey A. K. Klotz)', pub: 'Daedalus, American Academy of Arts & Sciences', url: 'https://www.amacad.org/publication/daedalus/dave-brubecks-southern-strategy' },
@@ -5957,7 +5968,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     mentor: 'rosa',
     scene: 'rooftop',
     crowd: 3,
-    owns: ['melody'],
+    owns: ['melody', 'bpm'],   // bpm: the step's tempo slider is kept (1.8.1)
     summary: 'Pitch, steps and leaps, note names, the staff, phrases and call and response.',
     outro: 'Rosa called and you answered. Your melody now floats over the rooftop.',
     learned: ['Heard whether a melody moves up or down', 'Found notes by name on a keyboard and saw them on a staff',
@@ -6003,15 +6014,18 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
           const drawStaff = () => { clear(staffBox); staffBox.appendChild(staffOf(played.length ? played.slice(-6) : [60], { width: 420, aria: 'The notes you played' })); };
           const showTask = () => {
             if (ctx.data.found >= targets.length) { prompt.textContent = 'All found. C, E, G and A.'; return; }
-            prompt.textContent = 'Find ' + T.letter(targets[ctx.data.found]) + (ctx.data.found === 0 ? ' (the C in the middle of this keyboard, called middle C)' : '');
+            prompt.textContent = 'Find ' + T.letter(targets[ctx.data.found]) + (ctx.data.found === 0 ? ' (middle C: the first key on the left of this keyboard)' : ' (any ' + T.letter(targets[ctx.data.found]) + ' on the keyboard)');
           };
           const kb = ed.Keyboard({ lo: 60, hi: 76, label: 'Keyboard', labels: () => RC.app.settings().labels, onPress: (m) => {
             RC.audio.preview({ kind: 'note', inst: 'keys', midi: m, len: 3 }, 0.2);
             played.push(m); drawStaff();
             if (ctx.data.found >= targets.length) return;
             const want = targets[ctx.data.found];
-            if (m === want) { ctx.data.found++; fb.textContent = 'Yes, that\'s ' + T.letter(m) + '.'; ctx.refresh(); }
-            else fb.textContent = 'That\'s ' + T.name(m).replace(/\d/, '') + '. Keep looking for ' + T.letter(want) + '.';
+            // Middle C must be that exact key; after it, any octave of the letter counts (1.8.1).
+            const sameLetter = T.pc(m) === T.pc(want);
+            if (ctx.data.found === 0 ? m === want : sameLetter) { ctx.data.found++; fb.textContent = 'Yes, that\'s ' + T.letter(m) + '.'; ctx.refresh(); }
+            else if (sameLetter) fb.textContent = 'That\'s a C, but a higher one. Middle C is the first key on the left.';   // true while the keyboard starts at middle C (lo: 60)
+            else fb.textContent = 'That\'s ' + T.letter(m) + '. Keep looking for ' + T.letter(want) + '.';
             showTask();
           } });
           const labelToggle = h('label.check', h('input', { type: 'checkbox', checked: RC.app.settings().labels, onchange: (e) => { RC.app.setSetting('labels', e.target.checked); kb.sync(); } }), ' Show note names on the keys');
@@ -6076,7 +6090,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
             if (ctx.data.echoed >= phrases.length) return;
             input.push(m);
             const want = cur();
-            const ok = input.every((x, i) => x === want[i]);
+            const ok = input.every((x, i) => T.pc(x) === T.pc(want[i]));   // same letters in any octave
             if (!ok) { fb.textContent = 'Not quite: you played ' + input.map(T.letter).join(' ') + '. Listen again and start over.'; input = []; return; }
             if (input.length === want.length) {
               ctx.data.echoed++; input = []; fb.textContent = 'You echoed it: ' + want.map(T.letter).join(' ') + '.';
@@ -6249,7 +6263,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     mentor: 'mo',
     scene: 'laundromat',
     crowd: 3,
-    owns: ['bassLock', 'progression', 'bass'],
+    owns: ['bassLock', 'progression', 'bass', 'bpm'],   // bpm: the steps' tempo sliders are kept (1.8.1)
     summary: 'The bass line\'s job, triads, chord changes, the tonic, a chord progression and a bass line that grounds it.',
     outro: 'Your chords hold the melody up and your bass ties them to the drums. The laundromat hums along.',
     learned: ['Heard what a bass line adds and locked one with your kick', 'Built C, F, G and A minor triads and named major or minor',
@@ -6787,7 +6801,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     mentor: 'sam',
     scene: 'studio',
     crowd: 2,
-    owns: ['kicks', 'song', 'melodyInstrument'],
+    owns: ['kicks', 'song', 'melodyInstrument', 'bpm'],   // bpm: the step's tempo slider is kept (1.8.1)
     prepare(comp) { if (!comp.song) comp.song = M.draftSong(); },
     summary: 'Timbre, synthesis and the TR-808, a kick\'s decay, dynamics, texture, sections and the full arrangement.',
     outro: 'Your whole song is arranged: intro to outro, soft to loud, thin to thick. The festival is next.',
@@ -7163,6 +7177,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     RC.bus.emit('saved', ok);
   };
   app.save = RC.util.debounce(app.saveNow, 400);
+  // After the music is swapped (restore, song import, erase), beat loops must use the new kick sounds.
+  const resyncKicks = () => { if (RC.audio.ctx) RC.audio.syncKicks(app.state.comp.kicks).catch(() => {}); };
   app.settings = () => app.state.settings;
   app.setSetting = (k, v) => {
     app.state.settings[k] = v;
@@ -7245,12 +7261,13 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     start.addEventListener('click', () => {
       start.disabled = true;
       start.textContent = 'Tuning up…';
+      // Read app.state now, not the title's st: a recovery choice may have replaced it (1.8.1).
       RC.audio.init().then(() => {
-        RC.audio.setVolume(st.settings.volume);
-        RC.audio.setMuted(st.settings.muted);
-        return RC.audio.syncKicks(st.comp.kicks);
+        RC.audio.setVolume(app.state.settings.volume);
+        RC.audio.setMuted(app.state.settings.muted);
+        return RC.audio.syncKicks(app.state.comp.kicks);
       }).then(() => {
-        const firstRun = !st.avatarChosen;
+        const firstRun = !app.state.avatarChosen;
         app.go(hotData && hotData.screen && hotData.screen !== 'title' ? hotData.screen : 'map', hotData && hotData.params);
         hotData = null;
         if (firstRun) showAvatar(true);
@@ -7578,7 +7595,10 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       const percOpts = [['shaker', 'Shaker'], ['cowbell', 'Cowbell']].concat(FOUND.filter((f) => st.progress.found.includes(f.id)).map((f) => [f.voice, f.id[0].toUpperCase() + f.id.slice(1) + ' (found)']));
       const percSel = h('select', { id: 'perc-voice', onchange: (e) => { c.percVoice = e.target.value; app.save(); } }, percOpts.map(([v, l]) => h('option', { value: v, selected: c.percVoice === v }, l)));
       const draw = () => {
+        // disposeAll also ends the banner dancers and the old play button: stop the music and start the dancers again (1.8.1).
+        tr.stop();
         RC.runner.disposeAll();
+        if (studioFigs) own(RC.react.crowd(studioFigs));
         clear(holder);
         const p = ed.drumPanel(ctx, { title: 'Pattern ' + target, rows, perc: () => c.percVoice, get: () => c.patterns[target], set: (v) => { c.patterns[target] = v; } });
         own(p);
@@ -7689,6 +7709,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       if (!store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your current save, so nothing was replaced.', 'warn'); return; }
       app.state.comp = res.comp;
       const saved = store.save(app.state);
+      resyncKicks();
       RC.ui.toast(saved ? 'The song is now in your Studio.' : 'The song is in your Studio, but it is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
       app.go('studio');
     });
@@ -7720,6 +7741,7 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     }
     app.state = next;
     const saved = store.save(app.state);
+    resyncKicks();
     RC.ui.toast(saved ? opts.done : opts.done + ' It is not saved on this device yet. ' + store.status(), saved ? '' : 'warn');
     app.go('map');
     return true;
@@ -7790,11 +7812,14 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     const eraseBtn = h('button.btn.small.danger', { type: 'button', disabled: true, onclick: () => {
       if (eraseIn.value.trim().toUpperCase() !== 'ERASE') return;
       if (store.canWrite() && !store.backupBeforeRisk(app.state)) { RC.ui.toast('Riff City could not keep a copy of your save, so nothing was erased.', 'warn'); return; }
+      const saving = store.canWrite();
       store.clearSave();
       app.state = M.newState();
       app.saveNow();
+      resyncKicks();
       RC.ui.closeDialog();
-      RC.ui.toast('Everything was erased. Starting fresh. Settings > Restore previous save can undo this.');
+      RC.ui.toast(saving ? 'Everything was erased. Starting fresh. Settings > Restore previous save can undo this.'
+        : 'Starting fresh for this visit. Riff City is not saving right now, so nothing saved on this device was changed.');
       app.go('map');
     } }, 'Erase everything');
     eraseIn.addEventListener('input', () => { eraseBtn.disabled = eraseIn.value.trim().toUpperCase() !== 'ERASE'; });
@@ -10002,7 +10027,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
           earNote = h('p.ear-note', h('b', 'Cleared with the pictures. '), 'That shows you can read it. To earn 🎧 for hearing it, play again with sound on and without "Show me".');
         }
       }
-      const next = peers[idx + 1] || A.LEVELS.find((l) => !st.arcade.done[l.id] && A.isOpen(st, l));
+      // Only offer a level that is open; a locked one would bounce back to the lobby (1.8.1).
+      const next = peers.slice(idx + 1).find((l) => A.isOpen(st, l)) || A.LEVELS.find((l) => !st.arcade.done[l.id] && A.isOpen(st, l));
       renderClear(h('div.clear-card', h('p.clear-pow', { 'aria-hidden': 'true' }, 'LEVEL CLEAR!'),
         h('p', h('b', (first ? 'Level cleared: ' : 'Cleared again: ') + lv.title + '.'), ' ' + A.doneCount(st.arcade) + ' of ' + A.LEVELS.length + ' levels cleared.'),
         earNote,

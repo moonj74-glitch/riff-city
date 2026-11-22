@@ -293,6 +293,7 @@
       const tag = (e.target && e.target.tagName) || '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
       if (!document.contains(root) || root.offsetParent === null) return;
+      if (document.querySelector('.shade') && !root.closest('.shade')) return;   // a dialog is open over this keyboard
       const off = map[e.key.toLowerCase()];
       if (off === undefined) return;
       const base = o.lo - T.pc(o.lo);
