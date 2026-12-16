@@ -4145,6 +4145,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
     });
     Object.entries(keys).forEach(([m, k]) => {
       k.addEventListener('pointerdown', (e) => { e.preventDefault(); press(Number(m)); });
+      // Older iOS Safari (<13) has no Pointer Events; touchend covers the first tap there.
+      k.addEventListener('touchend', (e) => { e.preventDefault(); press(Number(m)); });
       k.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(Number(m)); } });
       k.addEventListener('click', (e) => { if (e.detail === 0) press(Number(m)); });
     });
@@ -4152,6 +4154,8 @@ button.crew-member:hover, button.crew-member:focus-visible { background: color-m
       const k = keys[m];
       k.classList.add('down');
       setTimeout(() => k.classList.remove('down'), 160);
+      // First tap must wake audio (iOS): init inside the gesture when no context exists yet.
+      if (typeof RC !== 'undefined' && RC.audio && !RC.audio.ctx) RC.audio.init();
       if (o.onPress) o.onPress(m);
     }
     function sync() {
